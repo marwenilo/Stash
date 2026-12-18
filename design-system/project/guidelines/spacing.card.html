@@ -1,0 +1,42 @@
+<!-- @dsCard group="Spacing" viewport="700x200" name="Spacing Scale" subtitle="4px base unit · 0.5–16 steps · semantic layout aliases" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 20px; font-family: var(--font-sans); background: var(--bg-app); -webkit-font-smoothing: antialiased; }
+  .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 14px; }
+  .item { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .bar  { background: var(--color-stash-purple); border-radius: 3px; height: 6px; opacity: 0.8; }
+  .token { font-size: 9px; font-family: var(--font-mono); color: var(--text-muted); }
+  .px   { font-size: 9px; color: var(--text-placeholder); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0 0 12px; }
+  .semantic { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; }
+  .cname { font-size: 9px; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); }
+  .cval  { font-size: 9px; color: var(--text-muted); margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="item"><div class="bar" style="width:2px"></div><div class="token">--space-0-5</div><div class="px">2px</div></div>
+  <div class="item"><div class="bar" style="width:4px"></div><div class="token">--space-1</div><div class="px">4px</div></div>
+  <div class="item"><div class="bar" style="width:6px"></div><div class="token">--space-1-5</div><div class="px">6px</div></div>
+  <div class="item"><div class="bar" style="width:8px"></div><div class="token">--space-2</div><div class="px">8px</div></div>
+  <div class="item"><div class="bar" style="width:12px"></div><div class="token">--space-3</div><div class="px">12px</div></div>
+  <div class="item"><div class="bar" style="width:16px"></div><div class="token">--space-4</div><div class="px">16px</div></div>
+  <div class="item"><div class="bar" style="width:20px"></div><div class="token">--space-5</div><div class="px">20px</div></div>
+  <div class="item"><div class="bar" style="width:24px"></div><div class="token">--space-6</div><div class="px">24px</div></div>
+</div>
+<hr class="divider">
+<div class="semantic">
+  <div class="chip"><div class="cname">--sidebar-width</div><div class="cval">— deprecated (no sidebar)</div></div>
+  <div class="chip"><div class="cname">--header-height</div><div class="cval">52px — top nav</div></div>
+  <div class="chip"><div class="cname">--grid-gap</div><div class="cval">10px — bento gap</div></div>
+  <div class="chip"><div class="cname">--box-pad</div><div class="cval">16px — box inner</div></div>
+  <div class="chip"><div class="cname">--modal-pad</div><div class="cval">24px — dialog inner</div></div>
+</div>
+</body>
+</html>

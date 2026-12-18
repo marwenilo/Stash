@@ -1,0 +1,239 @@
+<!-- @dsCard group="Extension" viewport="380x640" name="Extension Popup" subtitle="Chrome extension popup — quick capture plus push open tabs to a stash, Obsidian theme" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stash Extension</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: #0A0908; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: var(--font-sans, 'Geist', system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+  #root { width: 380px; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
+  input::placeholder { color: #3A3632; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React
+
+/* Obsidian — warm dark tokens (mirrors tokens/colors.css) */
+const T = {
+  app: '#0A0908', nav: '#0D0C0A', card: '#131211', elevated: '#1C1A18',
+  hover: '#242220', input: '#0E0C0B',
+  border: 'rgba(255,255,255,0.055)', borderH: 'rgba(255,255,255,0.11)', borderS: 'rgba(255,255,255,0.18)',
+  t1: '#EDE9E3', t2: '#8D8880', t3: '#534F4B', t4: '#3A3632',
+  serif: "'Cormorant Garamond',Georgia,serif",
+}
+
+const ACCENT = {
+  blue:  { base: '#38BDF8', bg: 'rgba(56,189,248,0.09)', glow: 'rgba(56,189,248,0.18)' },
+  teal:  { base: '#2DD4BF', bg: 'rgba(45,212,191,0.09)', glow: 'rgba(45,212,191,0.15)' },
+  coral: { base: '#FB923C', bg: 'rgba(251,146,60,0.09)', glow: 'rgba(251,146,60,0.16)' },
+}
+const GREEN = '#6EE7B7'
+
+const MOCK_TABS = [
+  { id:1, title:'Figma — Frontend Redesign', url:'https://figma.com/file/abc123', favicon:'https://www.google.com/s2/favicons?domain=figma.com&sz=16' },
+  { id:2, title:'GitHub — stash-app/web', url:'https://github.com/stash-app/web', favicon:'https://www.google.com/s2/favicons?domain=github.com&sz=16' },
+  { id:3, title:'Tailwind CSS v4 Docs', url:'https://tailwindcss.com/docs', favicon:'https://www.google.com/s2/favicons?domain=tailwindcss.com&sz=16' },
+  { id:4, title:'Supabase Dashboard', url:'https://app.supabase.com', favicon:'https://www.google.com/s2/favicons?domain=supabase.com&sz=16' },
+  { id:5, title:'TanStack Query v5 Docs', url:'https://tanstack.com/query/v5', favicon:'https://www.google.com/s2/favicons?domain=tanstack.com&sz=16' },
+]
+
+const MOCK_STASHES = [
+  { id:'1', name:'Frontend Redesign', color:'blue' },
+  { id:'2', name:'Q1 Planning', color:'teal' },
+  { id:'3', name:'Bug Bash', color:'coral' },
+]
+
+/* Quick capture — same loop as the web app: link → tab, text → todo */
+function QuickCapture({ acc, stashName }) {
+  const [v, setV] = useState('')
+  const [f, setF] = useState(false)
+  const [flash, setFlash] = useState(null)
+
+  function handleKey(e) {
+    if (e.key !== 'Enter' || !v.trim()) return
+    const txt = v.trim()
+    const isUrl = /^(https?:\/\/\S+|[\w-]+(\.[\w-]+)+(\/\S*)?)$/.test(txt)
+    setFlash(isUrl ? `Saved as tab to ${stashName}` : `Added as todo in ${stashName}`)
+    setV('')
+    setTimeout(() => setFlash(null), 2200)
+  }
+
+  return (
+    <div style={{ padding:'10px 12px', borderBottom:`1px solid ${T.border}` }}>
+      <div style={{
+        display:'flex', alignItems:'center', gap:8, padding:'7px 11px', borderRadius:10,
+        border:`1px solid ${f ? acc.base+'50' : T.border}`,
+        background: f ? T.input : T.card,
+        boxShadow: f ? `0 0 14px ${acc.glow}` : 'none',
+        transition:'all 200ms ease-out',
+      }}>
+        <span style={{ fontSize:12, color: f ? acc.base : T.t3, flexShrink:0, transition:'color 200ms' }}>⚡</span>
+        <input value={v} onChange={e=>setV(e.target.value)} onKeyDown={handleKey}
+          onFocus={()=>setF(true)} onBlur={()=>setF(false)}
+          placeholder="Quick capture — a link becomes a tab, text a todo"
+          style={{ flex:1, fontSize:12, color:T.t1, background:'transparent', border:'none', outline:'none', fontFamily:'inherit' }} />
+        <kbd style={{ fontSize:9, color:T.t4, background:T.elevated, border:`1px solid ${T.border}`,
+          borderRadius:4, padding:'1px 5px', flexShrink:0, opacity: f ? 1 : 0, transition:'opacity 150ms' }}>↵</kbd>
+      </div>
+      {flash && <div style={{
+        display:'flex', alignItems:'center', gap:6, padding:'6px 2px 0',
+        fontSize:11, color:GREEN, animation:'fadeUp 180ms ease-out' }}>
+        <span style={{ fontWeight:700 }}>✓</span> {flash}
+      </div>}
+    </div>
+  )
+}
+
+function Popup() {
+  const [selected, setSelected] = useState(new Set([1, 2, 3]))
+  const [stashId, setStashId] = useState('1')
+  const [saved, setSaved] = useState(false)
+
+  const activeStash = MOCK_STASHES.find(s => s.id === stashId)
+  const acc = ACCENT[activeStash?.color] || ACCENT.blue
+  const count = selected.size
+
+  function toggleTab(id) {
+    setSelected(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
+  }
+  function toggleAll() {
+    selected.size === MOCK_TABS.length ? setSelected(new Set()) : setSelected(new Set(MOCK_TABS.map(t => t.id)))
+  }
+  function handleSave() {
+    if (count === 0) return
+    setSaved(true); setTimeout(() => setSaved(false), 2500)
+  }
+
+  return (
+    <div style={{
+      background: T.nav, borderRadius: 16, overflow: 'hidden',
+      border: `1px solid ${T.border}`,
+      boxShadow: '0 32px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.03)',
+    }}>
+      {/* Header */}
+      <div style={{ padding:'11px 16px', borderBottom:`1px solid ${T.border}`,
+        display:'flex', alignItems:'center', justifyContent:'space-between', background:T.app }}>
+        <span style={{ fontFamily:T.serif, fontStyle:'italic', fontWeight:500, fontSize:19,
+          color:T.t1, letterSpacing:'-0.01em', userSelect:'none' }}>Stash</span>
+        <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+          <div style={{ width:6, height:6, borderRadius:'50%', background:GREEN,
+            boxShadow:`0 0 6px rgba(110,231,183,0.5)` }}></div>
+          <span style={{ fontSize:11, color:T.t3 }}>Signed in</span>
+        </div>
+      </div>
+
+      {/* Quick capture */}
+      <QuickCapture acc={acc} stashName={activeStash?.name || 'stash'} />
+
+      {/* Subheader */}
+      <div style={{ padding:'9px 16px', borderBottom:`1px solid ${T.border}`,
+        display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+        <span style={{ fontSize:10, fontWeight:700, color:T.t3, textTransform:'uppercase', letterSpacing:'0.1em' }}>
+          Open tabs <span style={{ fontWeight:400, textTransform:'none', letterSpacing:'normal', color:T.t4 }}>({MOCK_TABS.length})</span>
+        </span>
+        <button onClick={toggleAll} style={{
+          fontSize:11, color:acc.base, background:'none', border:'none',
+          cursor:'pointer', fontFamily:'inherit', fontWeight:500, padding:0,
+        }}>{selected.size === MOCK_TABS.length ? 'Deselect all' : 'Select all'}</button>
+      </div>
+
+      {/* Tab list */}
+      <div style={{ maxHeight:252, overflowY:'auto' }}>
+        {MOCK_TABS.map(tab => {
+          const isSel = selected.has(tab.id)
+          return (
+            <label key={tab.id} style={{
+              display:'flex', alignItems:'center', gap:10, padding:'8px 16px',
+              cursor:'pointer', background: isSel ? T.elevated : T.card,
+              borderBottom:`1px solid ${T.border}`,
+              transition:'background 120ms ease-out',
+            }}>
+              <div onClick={()=>toggleTab(tab.id)} style={{
+                width:15, height:15, borderRadius:4, flexShrink:0,
+                border:`1.5px solid ${isSel ? acc.base : T.borderS}`,
+                background: isSel ? acc.bg : 'transparent',
+                display:'flex', alignItems:'center', justifyContent:'center',
+                transition:'all 150ms ease-out', cursor:'pointer',
+              }}>
+                {isSel && <span style={{ fontSize:9, color:acc.base, fontWeight:700, lineHeight:1 }}>✓</span>}
+              </div>
+              <img src={tab.favicon} width={13} height={13} alt="" style={{ flexShrink:0, borderRadius:2, opacity:0.85 }}
+                onError={e=>e.target.style.display='none'} />
+              <div style={{ flex:1, minWidth:0 }} onClick={()=>toggleTab(tab.id)}>
+                <div style={{ fontSize:12, color: isSel ? T.t1 : T.t2, fontWeight: isSel ? 500 : 400,
+                  overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{tab.title}</div>
+                <div style={{ fontSize:10, color:T.t4, overflow:'hidden', textOverflow:'ellipsis',
+                  whiteSpace:'nowrap', marginTop:1, fontFamily:"var(--font-mono, 'Geist Mono', monospace)" }}>{tab.url}</div>
+              </div>
+            </label>
+          )
+        })}
+      </div>
+
+      {/* Footer */}
+      <div style={{ padding:'12px 16px', borderTop:`1px solid ${T.border}`, background:T.app }}>
+        <div style={{ marginBottom:10 }}>
+          <label style={{ display:'block', fontSize:10, fontWeight:700, color:T.t3,
+            textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:6 }}>Save to stash</label>
+          <div style={{ position:'relative' }}>
+            <div style={{ position:'absolute', left:11, top:'50%', transform:'translateY(-50%)',
+              width:7, height:7, borderRadius:'50%', background:acc.base,
+              boxShadow:`0 0 8px ${acc.glow}`, pointerEvents:'none' }}></div>
+            <select value={stashId} onChange={e=>setStashId(e.target.value)}
+              style={{
+                width:'100%', fontFamily:'inherit', fontSize:12,
+                color:T.t1, padding:'7px 12px 7px 26px',
+                border:`1px solid ${T.border}`, borderRadius:9,
+                background:T.card, outline:'none',
+                appearance:'none', cursor:'pointer',
+              }}>
+              {MOCK_STASHES.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              <option value="new">+ New stash…</option>
+            </select>
+            <span style={{ position:'absolute', right:11, top:'50%', transform:'translateY(-50%)',
+              fontSize:9, color:T.t3, pointerEvents:'none' }}>▾</span>
+          </div>
+        </div>
+
+        {saved ? (
+          <div style={{
+            width:'100%', padding:'8px 0', borderRadius:9,
+            background: acc.bg, border:`1px solid ${acc.base}40`,
+            textAlign:'center', fontSize:12, fontWeight:600, color:acc.base,
+            animation:'fadeUp 180ms ease-out',
+          }}>✓ {count} {count===1?'tab':'tabs'} saved to {activeStash?.name}</div>
+        ) : (
+          <button onClick={handleSave} disabled={count===0} style={{
+            width:'100%', padding:'8px 0', borderRadius:9,
+            border:`1px solid ${count>0 ? acc.base+'50' : T.border}`,
+            cursor: count>0 ? 'pointer' : 'not-allowed',
+            background: count>0 ? acc.bg : T.elevated,
+            color: count>0 ? acc.base : T.t4,
+            fontSize:12, fontWeight:600, fontFamily:'inherit',
+            boxShadow: count>0 ? `0 0 14px ${acc.glow}` : 'none',
+            transition:'all 150ms ease-out',
+            opacity: count>0 ? 1 : 0.5,
+          }}>
+            {count === 0 ? 'Select tabs to save' : `Save ${count} ${count===1?'tab':'tabs'} →`}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Popup />)
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* ─── Stash Typography Tokens ─────────────────────────────────────── */
+/* Primary font: Geist — clean, geometric, developer-friendly         */
+/* Source: Google Fonts (https://fonts.google.com/specimen/Geist)     */
+/* ⚠ If Geist is unavailable, substitute with DM Sans                 */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Font families */
+  --font-sans: 'Geist', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Font size scale */
+  --text-xs:   0.6875rem; /* 11px */
+  --text-sm:   0.8125rem; /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md:   1rem;      /* 16px */
+  --text-lg:   1.125rem;  /* 18px */
+  --text-xl:   1.25rem;   /* 20px */
+  --text-2xl:  1.5rem;    /* 24px */
+  --text-3xl:  1.875rem;  /* 30px */
+  --text-4xl:  2.25rem;   /* 36px */
+
+  /* Font weights */
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* Line heights */
+  --leading-none:    1;
+  --leading-tight:   1.2;
+  --leading-snug:    1.35;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  /* Letter spacing */
+  --tracking-tight:  -0.02em;
+  --tracking-normal:  0em;
+  --tracking-wide:    0.04em;
+  --tracking-wider:   0.08em;
+  --tracking-widest:  0.12em;
+
+  /* ── Semantic text styles ───────────────────────────────────── */
+  --type-label-size:   var(--text-xs);
+  --type-label-weight: var(--weight-semibold);
+  --type-label-track:  var(--tracking-wider);
+
+  --type-body-size:    var(--text-sm);
+  --type-body-weight:  var(--weight-regular);
+  --type-body-lead:    var(--leading-normal);
+
+  --type-ui-size:      var(--text-sm);
+  --type-ui-weight:    var(--weight-medium);
+
+  --type-heading-size:   var(--text-lg);
+  --type-heading-weight: var(--weight-semibold);
+  --type-heading-track:  var(--tracking-tight);
+}
+
+/* Apply font globally */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}

@@ -1,0 +1,31 @@
+<!-- @dsCard group="Colors" viewport="700x220" name="Semantic Colors" subtitle="Named dark-palette roles — surfaces, borders, and text tiers for the Stash dark UI" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 16px 20px; font-family: var(--font-sans); background: var(--bg-app); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 7px; background: var(--bg-elevated); }
+  .dot { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; border: 1px solid var(--border); }
+  .info { flex: 1; min-width: 0; }
+  .token { font-size: 10px; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); }
+  .desc  { font-size: 9px; color: var(--text-muted); margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="row"><div class="dot" style="background:var(--bg-app)"></div><div class="info"><div class="token">--bg-app</div><div class="desc">App background · #111019</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--bg-nav)"></div><div class="info"><div class="token">--bg-nav</div><div class="desc">Top nav · #161524</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--bg-surface)"></div><div class="info"><div class="token">--bg-surface</div><div class="desc">Card / box surface · #1B1A28</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--bg-elevated)"></div><div class="info"><div class="token">--bg-elevated</div><div class="desc">Hover state · #222136</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--bg-input)"></div><div class="info"><div class="token">--bg-input</div><div class="desc">Input background · #0E0D1A</div></div></div>
+  <div class="row"><div class="dot" style="background:rgba(255,255,255,0.065);border:1px solid rgba(255,255,255,0.15)"></div><div class="info"><div class="token">--border</div><div class="desc">Default border · white/6.5%</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--text-primary)"></div><div class="info"><div class="token">--text-primary</div><div class="desc">Headings · #EDEAFC</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--text-secondary)"></div><div class="info"><div class="token">--text-secondary</div><div class="desc">Body text · #9390B0</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--text-muted)"></div><div class="info"><div class="token">--text-muted</div><div class="desc">Labels · #5C5978</div></div></div>
+  <div class="row"><div class="dot" style="background:var(--color-golden)"></div><div class="info"><div class="token">--color-golden</div><div class="desc">Golden links · #F5B23E</div></div></div>
+</div>
+</body>
+</html>

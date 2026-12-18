@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,300;1,500&display=swap');
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────
+   "Obsidian" tokens — a dark-only subset of the web app's theme
+   (apps/web/src/app.css). The popup has no theme toggle, so only the
+   dark "Obsidian" ramp is ported.
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  /* surfaces */
+  --bg-app:#0A0908; --bg-nav:#0D0C0A; --bg-surface:#131211; --bg-modal:#171614;
+  --bg-elevated:#1C1A18; --bg-input:#0E0C0B; --bg-panel:#100F0E;
+
+  /* text */
+  --text-1:#EDE9E3; --text-2:#8D8880; --text-3:#534F4B; --text-4:#3A3632;
+
+  /* borders */
+  --border:rgba(255,255,255,0.055);
+  --border-hover:rgba(255,255,255,0.11);
+  --border-strong:rgba(255,255,255,0.18);
+
+  /* accent ramp (used for per-stash color dots) */
+  --acc-blue:#38BDF8; --acc-teal:#2DD4BF; --acc-amber:#FCD34D; --acc-coral:#FB923C;
+  --acc-purple:#C084FC; --acc-pink:#F472B6; --acc-green:#6EE7B7;
+
+  /* status + default action accent */
+  --golden:#FCD34D; --danger:#FB923C; --success:#6EE7B7;
+  --acc:#38BDF8; --acc-bg:rgba(56,189,248,0.10); --acc-glow:rgba(56,189,248,0.20);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans:'Geist',system-ui,-apple-system,sans-serif;
+  --font-serif:'Cormorant Garamond',Georgia,serif;
+
+  --color-app:var(--bg-app);
+  --color-nav:var(--bg-nav);
+  --color-surface:var(--bg-surface);
+  --color-modal:var(--bg-modal);
+  --color-elevated:var(--bg-elevated);
+  --color-input:var(--bg-input);
+  --color-panel:var(--bg-panel);
+
+  --color-t1:var(--text-1);
+  --color-t2:var(--text-2);
+  --color-t3:var(--text-3);
+  --color-t4:var(--text-4);
+
+  --color-line:var(--border);
+  --color-line-hover:var(--border-hover);
+  --color-line-strong:var(--border-strong);
+
+  --color-golden:var(--golden);
+  --color-danger:var(--danger);
+  --color-success:var(--success);
+  --color-acc:var(--acc);
+}
+
+/* Lock popup to the fixed size Chrome renders it in */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  width: 360px;
+  min-height: 480px;
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-app);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+input, textarea, button, select { font-family: inherit; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
+
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }

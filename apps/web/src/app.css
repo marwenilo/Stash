@@ -1,0 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&display=swap');
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────
+   "Obsidian" (dark, default) — warm-black base, slight umber cast.
+   All theme-switchable values are CSS custom properties so the
+   [data-theme="light"] "Parchment" block can override them live.
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  /* neutral ramp */
+  --dark-0:#0A0908; --dark-1:#0D0C0A; --dark-2:#0E0C0B; --dark-3:#131211;
+  --dark-4:#171614; --dark-5:#1C1A18; --dark-6:#242220; --dark-7:#3A3632;
+  --dark-8:#534F4B; --dark-9:#8D8880; --dark-10:#EDE9E3;
+
+  /* surfaces */
+  --bg-app:#0A0908; --bg-nav:#0D0C0A; --bg-surface:#131211; --bg-modal:#171614;
+  --bg-elevated:#1C1A18; --bg-input:#0E0C0B; --bg-panel:#100F0E;
+  --bg-overlay:rgba(0,0,0,0.7);
+
+  /* text */
+  --text-1:#EDE9E3; --text-2:#8D8880; --text-3:#534F4B; --text-4:#3A3632;
+
+  /* borders */
+  --border:rgba(255,255,255,0.055);
+  --border-hover:rgba(255,255,255,0.11);
+  --border-strong:rgba(255,255,255,0.18);
+
+  /* accent ramp (theme-switched) */
+  --acc-blue:#38BDF8; --acc-teal:#2DD4BF; --acc-amber:#FCD34D; --acc-coral:#FB923C;
+  --acc-purple:#C084FC; --acc-pink:#F472B6; --acc-green:#6EE7B7;
+
+  /* status */
+  --golden:#FCD34D; --danger:rgba(251,146,60,0.85); --success:#6EE7B7;
+  --shadow-modal:0 40px 80px rgba(0,0,0,0.6);
+
+  /* active-stash accent bridge — overridden inline per active stash */
+  --acc:#38BDF8; --acc-bg:rgba(56,189,248,0.09); --acc-glow:rgba(56,189,248,0.18);
+
+  color-scheme: dark;
+}
+
+/* ───────────── "Parchment" (light) — warm paper, deepened accents ───────────── */
+[data-theme="light"] {
+  --bg-app:#F2EEE4; --bg-nav:#ECE7DA; --bg-surface:#FBF8F1; --bg-modal:#FFFEFA;
+  --bg-elevated:#E8E2D3; --bg-input:#FFFFFF; --bg-panel:#F7F3EA;
+  --bg-overlay:rgba(40,35,25,0.45);
+
+  --text-1:#262320; --text-2:#5C5750; --text-3:#8D867C; --text-4:#BAB2A4;
+
+  --border:rgba(60,50,30,0.10);
+  --border-hover:rgba(60,50,30,0.20);
+  --border-strong:rgba(60,50,30,0.32);
+
+  --acc-blue:#0369A1; --acc-teal:#0F766E; --acc-amber:#A16207; --acc-coral:#C2410C;
+  --acc-purple:#7C3AED; --acc-pink:#BE185D; --acc-green:#047857;
+
+  --danger:rgba(180,83,9,0.9);
+  --shadow-modal:0 40px 80px rgba(60,50,30,0.25);
+
+  color-scheme: light;
+}
+
+/* ───────────── Tailwind v4 theme mapping ─────────────
+   `inline` makes generated utilities reference the live var() so
+   they respond to [data-theme] overrides instead of snapshotting. */
+@theme inline {
+  --font-sans:'Geist','DM Sans',system-ui,-apple-system,sans-serif;
+  --font-serif:'Cormorant Garamond',Georgia,serif;
+  --font-mono:'Geist Mono','JetBrains Mono',ui-monospace,monospace;
+
+  --color-app:var(--bg-app);
+  --color-nav:var(--bg-nav);
+  --color-surface:var(--bg-surface);
+  --color-modal:var(--bg-modal);
+  --color-elevated:var(--bg-elevated);
+  --color-input:var(--bg-input);
+  --color-panel:var(--bg-panel);
+
+  --color-t1:var(--text-1);
+  --color-t2:var(--text-2);
+  --color-t3:var(--text-3);
+  --color-t4:var(--text-4);
+
+  --color-line:var(--border);
+  --color-line-hover:var(--border-hover);
+  --color-line-strong:var(--border-strong);
+
+  --color-stash-blue:var(--acc-blue);
+  --color-stash-teal:var(--acc-teal);
+  --color-stash-amber:var(--acc-amber);
+  --color-stash-coral:var(--acc-coral);
+  --color-stash-purple:var(--acc-purple);
+  --color-stash-pink:var(--acc-pink);
+  --color-stash-green:var(--acc-green);
+
+  --color-golden:var(--golden);
+  --color-danger:var(--danger);
+  --color-success:var(--success);
+
+  /* active-stash dynamic accent (set via accentVars CSS-var bridge) */
+  --color-acc:var(--acc);
+}
+
+/* ───────────── base ───────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-app);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+input, textarea, button, select { font-family: inherit; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(60,50,30,0.18); }
+
+/* ───────────── keyframes (referenced via Tailwind animate-[…] arbitrary) ───────────── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@keyframes slideInR { from { opacity:0; transform:translateX(18px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideInL { from { opacity:0; transform:translateX(-100%); } to { opacity:1; transform:translateX(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:scale(1); } }
+
+/* login aurora */
+@keyframes orbA { 0%,100% { transform:translate(0,0) scale(1); } 33% { transform:translate(120px,60px) scale(1.15); } 66% { transform:translate(-60px,110px) scale(0.92); } }
+@keyframes orbB { 0%,100% { transform:translate(0,0) scale(1); } 40% { transform:translate(-140px,-50px) scale(1.1); } 75% { transform:translate(70px,-90px) scale(0.9); } }
+@keyframes orbC { 0%,100% { transform:translate(0,0) scale(1); } 50% { transform:translate(90px,-120px) scale(1.2); } }
+@keyframes breathe { 0%,100% { opacity:0.55; } 50% { opacity:1; } }
+
+.login-orb { position:absolute; border-radius:50%; filter:blur(90px); pointer-events:none; will-change:transform; }
+@media (prefers-reduced-motion: reduce) { .login-orb { animation:none !important; } }
+
+/* ───────────── react-grid-layout (Obsidian theme) ─────────────
+   Draggable + resizable bento. RGL owns responsive columns (3 → 1 on mobile);
+   here we just retheme the drop placeholder + resize handle for dark/parchment. */
+.react-grid-item.react-grid-placeholder {
+  background: var(--acc); opacity: 0.14; border-radius: 16px;
+}
+.react-grid-item.react-draggable-dragging { cursor: grabbing; z-index: 4; }
+/* Resize handles: faintly visible at rest, accented on hover (was invisible until hover). */
+.react-grid-item > .react-resizable-handle { opacity: 0.4; transition: opacity 150ms ease; }
+.react-grid-item:hover > .react-resizable-handle { opacity: 1; }
+.react-grid-item > .react-resizable-handle::after {
+  right: 4px; bottom: 4px; width: 8px; height: 8px;
+  border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3);
+}
+.react-grid-item:hover > .react-resizable-handle::after { border-color: var(--acc); }
+
+/* ───────────── visible in-box scrollbars ─────────────
+   The global 4px bar is near-invisible; box bodies opt into a thicker,
+   token-colored bar so long Tabs/Todos/Notes scroll legibly. */
+.box-scroll, .note-scroll { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.box-scroll::-webkit-scrollbar, .note-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.box-scroll::-webkit-scrollbar-thumb, .note-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong); border-radius: 99px;
+  border: 2px solid transparent; background-clip: padding-box;
+}
+.box-scroll::-webkit-scrollbar-thumb:hover, .note-scroll::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+.box-scroll::-webkit-scrollbar-track, .note-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ───────────── note editor (TipTap "Obsidian" prose) ───────────── */
+.note-prose { outline: none; font-size: 13px; line-height: 1.7; color: var(--text-2); }
+.note-prose:focus { outline: none; }
+.note-prose > * + * { margin-top: 0.6em; }
+.note-prose p { margin: 0; }
+.note-prose h1, .note-prose h2, .note-prose h3 { color: var(--text-1); font-weight: 600; line-height: 1.25; margin: 0; }
+.note-prose h1 { font-size: 1.5em; } .note-prose h2 { font-size: 1.25em; } .note-prose h3 { font-size: 1.08em; }
+.note-prose a { color: var(--acc); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.note-prose strong { color: var(--text-1); font-weight: 600; }
+.note-prose ul, .note-prose ol { margin: 0; padding-left: 1.2em; }
+.note-prose li { margin: 0.12em 0; }
+.note-prose li > p { margin: 0; }
+.note-prose blockquote { border-left: 2px solid var(--acc); margin: 0; padding-left: 0.9em; color: var(--text-2); font-style: italic; }
+.note-prose hr { border: none; border-top: 1px solid var(--border); margin: 0.4em 0; }
+.note-prose code { background: var(--bg-elevated); border-radius: 4px; padding: 0.1em 0.35em; font-family: var(--font-mono); font-size: 0.88em; color: var(--text-1); }
+.note-prose pre { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.7em 0.85em; overflow-x: auto; }
+.note-prose pre code { background: none; padding: 0; font-size: 0.85em; color: var(--text-1); }
+
+/* placeholder (Placeholder ext sets data-placeholder on the empty first node) */
+.note-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder); color: var(--text-4); float: left; height: 0; pointer-events: none;
+}
+
+/* task list */
+.note-prose ul[data-type="taskList"] { list-style: none; padding-left: 0.1em; }
+.note-prose ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5em; }
+.note-prose ul[data-type="taskList"] li > label { margin-top: 0.2em; }
+.note-prose ul[data-type="taskList"] li > div { flex: 1; }
+.note-prose ul[data-type="taskList"] input[type="checkbox"] { accent-color: var(--acc); }
+
+/* tables */
+.note-prose table { border-collapse: collapse; width: 100%; margin: 0; overflow: hidden; }
+.note-prose th, .note-prose td { border: 1px solid var(--border-hover); padding: 0.35em 0.55em; text-align: left; vertical-align: top; }
+.note-prose th { background: var(--bg-elevated); color: var(--text-1); font-weight: 600; }
+.note-prose .selectedCell::after { background: var(--acc-bg); content: ""; position: absolute; inset: 0; pointer-events: none; }
+
+/* callouts (Confluence-style info/warn/tip panels) */
+.note-callout {
+  position: relative; margin: 0; padding: 0.6em 0.75em 0.6em 2.1em;
+  border: 1px solid var(--border); border-left-width: 3px; border-radius: 8px;
+  background: var(--bg-panel);
+}
+.note-callout::before { position: absolute; left: 0.65em; top: 0.55em; font-size: 0.95em; line-height: 1.4; }
+.note-callout > * + * { margin-top: 0.4em; }
+.note-callout[data-variant="info"] { border-left-color: var(--acc-blue); }
+.note-callout[data-variant="info"]::before { content: "ℹ️"; }
+.note-callout[data-variant="warn"] { border-left-color: var(--acc-coral); }
+.note-callout[data-variant="warn"]::before { content: "⚠️"; }
+.note-callout[data-variant="tip"] { border-left-color: var(--acc-green); }
+.note-callout[data-variant="tip"]::before { content: "💡"; }

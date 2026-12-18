@@ -1,0 +1,41 @@
+<!-- @dsCard group="Spacing" viewport="700x200" name="Radius & Shadows" subtitle="Corner radii and elevation shadows — dark theme with glow-based elevation" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 20px; font-family: var(--font-sans); background: var(--bg-app); -webkit-font-smoothing: antialiased; }
+  .section { margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; }
+  .ritem { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .rbox { width: 60px; height: 40px; background: var(--bg-surface); border: 1px solid var(--border); }
+  .token { font-size: 9px; font-family: var(--font-mono); color: var(--text-muted); text-align: center; }
+  .val   { font-size: 9px; color: var(--text-placeholder); text-align: center; }
+  .srow { display: flex; gap: 14px; align-items: flex-end; }
+  .sbox { background: var(--bg-surface); border-radius: 10px; padding: 10px 16px; font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+  .slabel { font-size: 9px; font-family: var(--font-mono); color: var(--text-placeholder); margin-top: 7px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="section">
+  <div class="row">
+    <div class="ritem"><div class="rbox" style="border-radius:0"></div><div class="token">--radius-none</div><div class="val">0</div></div>
+    <div class="ritem"><div class="rbox" style="border-radius:4px"></div><div class="token">--radius-sm</div><div class="val">4px</div></div>
+    <div class="ritem"><div class="rbox" style="border-radius:8px"></div><div class="token">--radius-md</div><div class="val">8px · btns</div></div>
+    <div class="ritem"><div class="rbox" style="border-radius:12px"></div><div class="token">--radius-lg</div><div class="val">12px · boxes</div></div>
+    <div class="ritem"><div class="rbox" style="border-radius:16px"></div><div class="token">--radius-xl</div><div class="val">16px · panels</div></div>
+    <div class="ritem"><div class="rbox" style="border-radius:20px"></div><div class="token">--radius-2xl</div><div class="val">20px · modals</div></div>
+    <div class="ritem"><div class="rbox" style="border-radius:9999px"></div><div class="token">--radius-full</div><div class="val">9999px · dots</div></div>
+  </div>
+</div>
+<div class="srow">
+  <div style="text-align:center"><div class="sbox" style="border:1px solid rgba(255,255,255,0.065)">Default border</div><div class="slabel">--border</div></div>
+  <div style="text-align:center"><div class="sbox" style="border:1px solid rgba(255,255,255,0.13)">Hover border</div><div class="slabel">--border-hover</div></div>
+  <div style="text-align:center"><div class="sbox" style="border:1px solid rgba(255,255,255,0.22)">Strong border</div><div class="slabel">--border-strong</div></div>
+  <div style="text-align:center"><div class="sbox" style="box-shadow:0 0 12px rgba(94,158,247,0.35);border:1px solid rgba(94,158,247,0.3)">Accent glow</div><div class="slabel">active accent</div></div>
+  <div style="text-align:center"><div class="sbox" style="box-shadow:0 32px 64px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.05)">Modal</div><div class="slabel">--shadow-modal</div></div>
+</div>
+</body>
+</html>

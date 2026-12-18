@@ -1,0 +1,47 @@
+<!-- @dsCard group="Spacing" viewport="700x150" name="Motion" subtitle="150–300ms easeOut · enter = fade + y:8→0 via motion/react · no bounces, no decorative loops" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 20px; font-family: var(--font-sans); background: var(--bg-app); -webkit-font-smoothing: antialiased; }
+  .row { display: flex; gap: 10px; }
+  .card { flex: 1; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .name  { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 2px; }
+  .token { font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); }
+  .val   { font-size: 10px; color: var(--text-placeholder); margin-top: 4px; }
+  .bar-wrap { margin-top: 9px; height: 3px; background: var(--bg-elevated); border-radius: 99px; overflow: hidden; }
+  .bar { height: 100%; background: var(--color-stash-purple); border-radius: 99px; }
+  code { font-family: var(--font-mono); color: var(--text-secondary); font-size: 9px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="card">
+    <div class="name">Fast</div>
+    <div class="token">--transition-fast</div>
+    <div class="val">150ms ease-out — hover states, color changes</div>
+    <div class="bar-wrap"><div class="bar" style="width:25%"></div></div>
+  </div>
+  <div class="card">
+    <div class="name">Base</div>
+    <div class="token">--transition-base</div>
+    <div class="val">200ms ease-out — enter/exit, modals, panels</div>
+    <div class="bar-wrap"><div class="bar" style="width:33%"></div></div>
+  </div>
+  <div class="card">
+    <div class="name">Slow</div>
+    <div class="token">--transition-slow</div>
+    <div class="val">300ms ease-out — page transitions, stagger</div>
+    <div class="bar-wrap"><div class="bar" style="width:50%"></div></div>
+  </div>
+  <div class="card">
+    <div class="name">Enter pattern</div>
+    <div class="token">motion/react</div>
+    <div class="val"><code>opacity: 0→1, y: 8→0, 0.2s easeOut</code></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* ─── Stash Design System — Global Stylesheet ─────────────────────── */
+/* This file is the single entry point for consumers.                  */
+/* It imports all token files and font definitions.                     */
+/* Do not add rules here — only @import lines.                         */
+
+@import "./tokens/typography.css";
+@import "./tokens/colors.css";
+@import "./tokens/spacing.css";

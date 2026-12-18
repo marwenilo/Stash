@@ -1,0 +1,98 @@
+/* ─── Stash Color Tokens — "Obsidian" (dark) + "Parchment" (light) ── */
+/* Warm dark base — slight umber cast, NOT blue-black.                 */
+/* Accents are luminous on dark; deepened variants for light theme.    */
+
+:root {
+  /* ── Obsidian neutral ramp (warm dark) ─────────────────────── */
+  --dark-0:   #0A0908;   /* deepest — app background */
+  --dark-1:   #0D0C0A;   /* nav bar */
+  --dark-2:   #0E0C0B;   /* input backgrounds */
+  --dark-3:   #131211;   /* card / box surface */
+  --dark-4:   #171614;   /* modals */
+  --dark-5:   #1C1A18;   /* elevated / hover surfaces */
+  --dark-6:   #242220;   /* pressed / strong hover */
+  --dark-7:   #3A3632;   /* placeholder text */
+  --dark-8:   #534F4B;   /* muted text, labels */
+  --dark-9:   #8D8880;   /* secondary / body text */
+  --dark-10:  #EDE9E3;   /* primary text */
+
+  /* ── Stash accent colors — luminous, dark-tuned ────────────── */
+  /* Names: Cerulean · Jade · Solar · Flame · Orchid · Blush · Mint */
+  --color-stash-blue:   #38BDF8;
+  --color-stash-teal:   #2DD4BF;
+  --color-stash-amber:  #FCD34D;
+  --color-stash-coral:  #FB923C;
+  --color-stash-purple: #C084FC;
+  --color-stash-pink:   #F472B6;
+  --color-stash-green:  #6EE7B7;
+
+  /* Accent alpha backgrounds (~9% on dark surfaces) */
+  --color-stash-blue-bg:   rgba(56,189,248,0.09);
+  --color-stash-teal-bg:   rgba(45,212,191,0.09);
+  --color-stash-amber-bg:  rgba(252,211,77,0.09);
+  --color-stash-coral-bg:  rgba(251,146,60,0.09);
+  --color-stash-purple-bg: rgba(192,132,252,0.09);
+  --color-stash-pink-bg:   rgba(244,114,182,0.09);
+  --color-stash-green-bg:  rgba(110,231,183,0.09);
+
+  /* Accent glows — ambient radial + active-dot shadows */
+  --glow-blue:   rgba(56,189,248,0.18);
+  --glow-purple: rgba(192,132,252,0.18);
+  --glow-amber:  rgba(252,211,77,0.18);
+
+  /* Status */
+  --color-golden:  #FCD34D;
+  --color-danger:  rgba(251,146,60,0.85);
+  --color-success: #6EE7B7;
+
+  /* ── Semantic aliases ───────────────────────────────────────── */
+  --bg-app:       var(--dark-0);
+  --bg-nav:       var(--dark-1);
+  --bg-surface:   var(--dark-3);
+  --bg-modal:     var(--dark-4);
+  --bg-elevated:  var(--dark-5);
+  --bg-input:     var(--dark-2);
+  --bg-overlay:   rgba(0, 0, 0, 0.7);
+
+  --border:        rgba(255,255,255,0.055);
+  --border-hover:  rgba(255,255,255,0.11);
+  --border-strong: rgba(255,255,255,0.18);
+
+  --text-primary:     var(--dark-10);
+  --text-secondary:   var(--dark-9);
+  --text-muted:       var(--dark-8);
+  --text-placeholder: var(--dark-7);
+
+  --shadow-modal: 0 40px 80px rgba(0,0,0,0.6);
+}
+
+/* ── Parchment (light theme) — warm paper, deepened accents ───── */
+[data-theme="light"] {
+  --bg-app:       #F2EEE4;
+  --bg-nav:       #ECE7DA;
+  --bg-surface:   #FBF8F1;
+  --bg-modal:     #FFFEFA;
+  --bg-elevated:  #E8E2D3;
+  --bg-input:     #FFFFFF;
+  --bg-overlay:   rgba(40,35,25,0.45);
+
+  --border:        rgba(60,50,30,0.10);
+  --border-hover:  rgba(60,50,30,0.20);
+  --border-strong: rgba(60,50,30,0.32);
+
+  --text-primary:     #262320;
+  --text-secondary:   #5C5750;
+  --text-muted:       #8D867C;
+  --text-placeholder: #BAB2A4;
+
+  --color-stash-blue:   #0369A1;
+  --color-stash-teal:   #0F766E;
+  --color-stash-amber:  #A16207;
+  --color-stash-coral:  #C2410C;
+  --color-stash-purple: #7C3AED;
+  --color-stash-pink:   #BE185D;
+  --color-stash-green:  #047857;
+
+  --color-danger: rgba(180,83,9,0.9);
+  --shadow-modal: 0 40px 80px rgba(60,50,30,0.25);
+}
