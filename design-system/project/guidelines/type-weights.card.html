@@ -1,0 +1,26 @@
+<!-- @dsCard group="Type" viewport="700x160" name="Font Weights" subtitle="400 Regular · 500 Medium · 600 Semibold · 700 Bold — Geist on dark" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 20px; font-family: var(--font-sans); background: var(--bg-app); -webkit-font-smoothing: antialiased; }
+  .row { display: flex; gap: 8px; }
+  .col { flex: 1; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .sample { font-size: var(--text-xl); color: var(--text-primary); line-height: 1.2; }
+  .meta { margin-top: 8px; }
+  .name { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+  .token { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col"><div class="sample" style="font-weight:400">Stash</div><div class="meta"><div class="name">Regular</div><div class="token">400 · --weight-regular</div></div></div>
+  <div class="col"><div class="sample" style="font-weight:500">Stash</div><div class="meta"><div class="name">Medium</div><div class="token">500 · --weight-medium</div></div></div>
+  <div class="col"><div class="sample" style="font-weight:600">Stash</div><div class="meta"><div class="name">Semibold</div><div class="token">600 · --weight-semibold</div></div></div>
+  <div class="col"><div class="sample" style="font-weight:700">Stash</div><div class="meta"><div class="name">Bold</div><div class="token">700 · --weight-bold</div></div></div>
+</div>
+</body>
+</html>

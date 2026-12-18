@@ -1,0 +1,233 @@
+{
+  "apps/cli/src/commands/login.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/cli/src/commands/note.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/cli/src/lib/config.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/extension/src/background/index.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/extension/src/content/webapp-bridge.ts": {
+    "@typescript-eslint/no-misused-promises": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/extension/src/lib/storage.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/extension/src/lib/supabase.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/extension/src/popup/PopupApp.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/extension/src/popup/components/RestoreView.tsx": {
+    "@typescript-eslint/no-misused-promises": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/extension/src/popup/components/SaveView.tsx": {
+    "@typescript-eslint/no-misused-promises": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/extension/src/popup/components/SignedOut.tsx": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/extension/src/popup/hooks/useExtensionAuth.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 2
+    }
+  },
+  "apps/extension/src/popup/hooks/useExtensionStashes.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/dashboard/AmbientBackground.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/dashboard/ProgressRing.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/dashboard/TabFavicon.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/dashboard/boxes/DeadlineBox.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/dashboard/boxes/ScratchpadBox.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/dashboard/boxes/TodosBox.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/dashboard/gridLayouts.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/shared/CommandPalette.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/shared/TopNav.tsx": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    },
+    "@typescript-eslint/no-misused-promises": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/components/stash/EditStashModal.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/stash/NewStashModal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/stash/ShareModal.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/context/StashContext.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "apps/web/src/context/ToastContext.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/hooks/useImportStash.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "apps/web/src/hooks/useStashLayout.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/accent.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/supabase.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/pages/DashboardPage.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/pages/LoginPage.tsx": {
+    "@typescript-eslint/no-misused-promises": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/pages/OnboardingPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/pages/SettingsPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/pages/SharedStashPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/queries/useAuth.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "apps/web/src/queries/usePeople.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/queries/useStashes.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  }
+}

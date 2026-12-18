@@ -1,0 +1,105 @@
+<!-- @dsCard group="Components" viewport="700x420" name="Core Components" subtitle="Button · Input · Badge · StashDot · Avatar — all variants and sizes, dark theme" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 20px; font-family: var(--font-sans); background: var(--bg-app); -webkit-font-smoothing: antialiased; }
+  .section { margin-bottom: 18px; }
+  .lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .div { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { Button, Input, Badge, StashDot, Avatar } = window.StashDesignSystem_6f87db
+
+function Demo() {
+  return (
+    <div>
+      <div class="section">
+        <div class="lbl">Button</div>
+        <div class="row">
+          <Button variant="primary">Create stash</Button>
+          <Button variant="secondary">Cancel</Button>
+          <Button variant="ghost">Open all</Button>
+          <Button variant="danger">Delete</Button>
+          <Button variant="accent">Upgrade</Button>
+          <Button variant="primary" disabled>Saving…</Button>
+        </div>
+        <div class="row" style={{marginTop:6}}>
+          <Button variant="primary" size="sm">Small</Button>
+          <Button variant="secondary" size="md">Medium</Button>
+          <Button variant="ghost" size="lg">Large ghost</Button>
+        </div>
+      </div>
+
+      <hr class="div" />
+
+      <div class="section">
+        <div class="lbl">Input</div>
+        <div class="row" style={{alignItems:'flex-start'}}>
+          <Input label="Stash name" placeholder="e.g. Frontend Redesign" style={{width:200}} />
+          <Input label="URL" placeholder="Paste a URL…" type="url" style={{width:220}} />
+          <Input label="Name" error="Name is required" value="" onChange={()=>{}} style={{width:180}} />
+        </div>
+      </div>
+
+      <hr class="div" />
+
+      <div class="section">
+        <div class="lbl">Badge</div>
+        <div class="row">
+          {['blue','teal','amber','coral','purple','pink','green'].map(c => (
+            <Badge key={c} color={c}>{c}</Badge>
+          ))}
+          <Badge color="golden">Golden</Badge>
+          <Badge color="red">Archived</Badge>
+          <Badge color="gray" size="sm">Manual</Badge>
+        </div>
+      </div>
+
+      <hr class="div" />
+
+      <div class="section">
+        <div class="lbl">StashDot</div>
+        <div class="row">
+          {['blue','teal','amber','coral','purple','pink','green'].map(c => (
+            <StashDot key={c} color={c} size="md" />
+          ))}
+          <span style={{fontSize:10,color:'var(--text-muted)',marginLeft:8}}>with glow:</span>
+          {['blue','teal','purple'].map(c => (
+            <StashDot key={c+'-g'} color={c} size="lg" glow={true} />
+          ))}
+        </div>
+      </div>
+
+      <hr class="div" />
+
+      <div class="section">
+        <div class="lbl">Avatar</div>
+        <div class="row">
+          <Avatar initials="AK" color="blue" size="sm" />
+          <Avatar initials="JD" color="teal" size="md" />
+          <Avatar initials="SR" color="coral" size="lg" />
+          <Avatar initials="MP" color="purple" size="xl" />
+          <Avatar initials="KL" color="amber" size="md" />
+          <Avatar initials="ZN" color="green" size="md" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />)
+</script>
+</body>
+</html>

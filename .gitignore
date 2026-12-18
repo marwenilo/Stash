@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+*.local
+.pyramid/
+.playwright-mcp/
+.env
+
+# not part of the app
+LATESTCHAT.txt
+PLAN.md
+pyramid-stack/
+design-system/chats/
+design-system/project/ui_kits/web/stash-prototype.bundle.html
+
+# Claude tooling (local only)
+.claude/
+CLAUDE.md
+.mcp.json
+design-system/README.md
+design-system/project/SKILL.md

@@ -1,0 +1,1995 @@
+<!-- @dsCard group="Web App" viewport="1280x720" name="Dashboard" subtitle="Full prototype — Login · Dashboard · Archive · Profile · Search · Settings" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Stash</title>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 80 56" xmlns="http://www.w3.org/2000/svg">
+  <rect width="80" height="56" fill="#0A0908"/>
+  <rect x="8" y="8" width="64" height="8" rx="4" fill="#1B1A28"/>
+  <circle cx="16" cy="12" r="3" fill="#38BDF8"/>
+  <circle cx="26" cy="12" r="3" fill="#2DD4BF" opacity=".5"/>
+  <circle cx="36" cy="12" r="3" fill="#FB923C" opacity=".4"/>
+  <rect x="8" y="22" width="38" height="14" rx="3" fill="#131211"/>
+  <rect x="10" y="25" width="20" height="2" rx="1" fill="#38BDF8" opacity=".6"/>
+  <rect x="10" y="29" width="14" height="1.5" rx="1" fill="#534F4B"/>
+  <rect x="10" y="32" width="16" height="1.5" rx="1" fill="#534F4B"/>
+  <rect x="50" y="22" width="22" height="14" rx="3" fill="#131211"/>
+  <rect x="52" y="25" width="10" height="2" rx="1" fill="#FCD34D" opacity=".6"/>
+  <rect x="52" y="29" width="8" height="1.5" rx="1" fill="#534F4B"/>
+  <rect x="8" y="40" width="26" height="8" rx="3" fill="#131211"/>
+  <rect x="26" y="40" width="22" height="8" rx="3" fill="#131211"/>
+  <rect x="50" y="40" width="22" height="8" rx="3" fill="#131211"/>
+  <text x="40" y="15" font-family="Georgia" font-style="italic" font-size="7" fill="#EDE9E3" text-anchor="middle">Stash</text>
+</svg>
+</template>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body,#root{height:100%}
+  body{font-family:'Geist','DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#0A0908;color:#EDE9E3}
+  input,textarea,button,select{font-family:inherit}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:99px}
+  textarea::placeholder,input::placeholder{color:#3A3632}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideInR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes slideInL{from{opacity:0;transform:translateX(-100%)}to{opacity:1;transform:translateX(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes scaleIn{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}
+  /* Login aurora — slow drifting orbs */
+  @keyframes orbA{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(120px,60px) scale(1.15)}66%{transform:translate(-60px,110px) scale(0.92)}}
+  @keyframes orbB{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-140px,-50px) scale(1.1)}75%{transform:translate(70px,-90px) scale(0.9)}}
+  @keyframes orbC{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(90px,-120px) scale(1.2)}}
+  @keyframes breathe{0%,100%{opacity:0.55}50%{opacity:1}}
+  .login-orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;will-change:transform}
+  @media(prefers-reduced-motion:reduce){.login-orb{animation:none!important}}
+  /* Mobile bento — single column scroll */
+  @media(max-width:768px){
+    .bento-grid{display:flex!important;flex-direction:column!important;overflow-y:auto!important;padding:0 12px 80px!important}
+    .bento-box{height:240px!important;grid-column:auto!important;grid-row:auto!important}
+    .bento-box-tall{height:320px!important}
+    .bento-box-wide{height:260px!important}
+    .nav-pills{display:none!important}
+    .nav-mobile-select{display:flex!important}
+    .headline-stats{display:none!important}
+    .mobile-bottom-bar{display:flex!important}
+  }
+  @media(min-width:769px){
+    .nav-mobile-select{display:none!important}
+    .mobile-bottom-bar{display:none!important}
+  }
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React
+
+/* ── Mobile hook ─────────────────────────────────────────── */
+function useMobile(){const[m,sM]=useState(()=>window.innerWidth<=768);useEffect(()=>{const h=()=>sM(window.innerWidth<=768);window.addEventListener('resize',h);return()=>window.removeEventListener('resize',h)},[]);return m}
+
+/* ── Palette ─────────────────────────────────────────────────── */
+const SERIF="'Cormorant Garamond',Georgia,serif"
+const DARK={
+  app:'#0A0908',nav:'#0D0C0A',card:'#131211',elevated:'#1C1A18',
+  hover:'#242220',input:'#0E0C0B',modal:'#171614',panel:'#100F0E',
+  border:'rgba(255,255,255,0.055)',borderH:'rgba(255,255,255,0.11)',borderS:'rgba(255,255,255,0.18)',
+  t1:'#EDE9E3',t2:'#8D8880',t3:'#534F4B',t4:'#3A3632',
+  serif:SERIF,danger:'rgba(251,146,60,0.85)',
+  overlay:'rgba(0,0,0,0.7)',shadow:'0 40px 80px rgba(0,0,0,0.6)',
+}
+const PARCHMENT={
+  app:'#F2EEE4',nav:'#ECE7DA',card:'#FBF8F1',elevated:'#E8E2D3',
+  hover:'#DFD8C7',input:'#FFFFFF',modal:'#FFFEFA',panel:'#F7F3EA',
+  border:'rgba(60,50,30,0.10)',borderH:'rgba(60,50,30,0.20)',borderS:'rgba(60,50,30,0.32)',
+  t1:'#262320',t2:'#5C5750',t3:'#8D867C',t4:'#BAB2A4',
+  serif:SERIF,danger:'rgba(180,83,9,0.9)',
+  overlay:'rgba(40,35,25,0.45)',shadow:'0 40px 80px rgba(60,50,30,0.25)',
+}
+const T={...DARK}
+const ACCENT_DARK={
+  blue:  {base:'#38BDF8',bg:'rgba(56,189,248,0.09)', glow:'rgba(56,189,248,0.18)',  name:'Cerulean'},
+  teal:  {base:'#2DD4BF',bg:'rgba(45,212,191,0.09)', glow:'rgba(45,212,191,0.15)',  name:'Jade'},
+  amber: {base:'#FCD34D',bg:'rgba(252,211,77,0.09)', glow:'rgba(252,211,77,0.18)',  name:'Solar'},
+  coral: {base:'#FB923C',bg:'rgba(251,146,60,0.09)', glow:'rgba(251,146,60,0.16)',  name:'Flame'},
+  purple:{base:'#C084FC',bg:'rgba(192,132,252,0.09)',glow:'rgba(192,132,252,0.18)', name:'Orchid'},
+  pink:  {base:'#F472B6',bg:'rgba(244,114,182,0.09)',glow:'rgba(244,114,182,0.15)', name:'Blush'},
+  green: {base:'#6EE7B7',bg:'rgba(110,231,183,0.09)',glow:'rgba(110,231,183,0.15)', name:'Mint'},
+}
+const ACCENT_LIGHT={
+  blue:  {base:'#0369A1',bg:'rgba(3,105,161,0.10)',  glow:'rgba(3,105,161,0.22)',  name:'Cerulean'},
+  teal:  {base:'#0F766E',bg:'rgba(15,118,110,0.10)', glow:'rgba(15,118,110,0.20)', name:'Jade'},
+  amber: {base:'#A16207',bg:'rgba(161,98,7,0.11)',   glow:'rgba(161,98,7,0.22)',   name:'Solar'},
+  coral: {base:'#C2410C',bg:'rgba(194,65,12,0.10)',  glow:'rgba(194,65,12,0.20)',  name:'Flame'},
+  purple:{base:'#7C3AED',bg:'rgba(124,58,237,0.10)', glow:'rgba(124,58,237,0.22)', name:'Orchid'},
+  pink:  {base:'#BE185D',bg:'rgba(190,24,93,0.10)',  glow:'rgba(190,24,93,0.20)',  name:'Blush'},
+  green: {base:'#047857',bg:'rgba(4,120,87,0.10)',   glow:'rgba(4,120,87,0.20)',   name:'Mint'},
+}
+const ACCENT={
+  blue:{...ACCENT_DARK.blue},teal:{...ACCENT_DARK.teal},amber:{...ACCENT_DARK.amber},
+  coral:{...ACCENT_DARK.coral},purple:{...ACCENT_DARK.purple},pink:{...ACCENT_DARK.pink},
+  green:{...ACCENT_DARK.green},
+}
+function applyTheme(mode){
+  Object.assign(T,mode==='light'?PARCHMENT:DARK)
+  const src=mode==='light'?ACCENT_LIGHT:ACCENT_DARK
+  Object.keys(ACCENT).forEach(c=>Object.assign(ACCENT[c],src[c]))
+  document.body.style.background=T.app
+  document.body.style.color=T.t1
+}
+const COLORS=Object.keys(ACCENT)
+const ICONS=['💻','📋','🐛','🚀','📚','🎨','🔬','💡','📊','🛠️']
+const uid=()=>Math.random().toString(36).slice(2,8)
+const ARCHIVE_WARN=7,AUTO_ARCHIVE=30
+const NOW=Date.now()
+const daysAgo=n=>new Date(NOW-n*864e5).toISOString()
+
+/* ── Mock data ───────────────────────────────────────────────── */
+const INIT=[
+  {id:'1',name:'Frontend Redesign',description:'Dashboard UI & component library',color:'blue',icon:'💻',
+   isArchived:false,createdAt:daysAgo(25),lastOpenedAt:daysAgo(2),deadline:daysAgo(-9),
+   tabs:[
+    {id:'t1',url:'https://figma.com',title:'Figma — Design System',isGolden:true,addedFrom:'manual',openedAt:daysAgo(1)},
+    {id:'t2',url:'https://github.com',title:'GitHub — stash-app/web',isGolden:false,addedFrom:'extension',openedAt:daysAgo(3)},
+    {id:'t3',url:'https://tailwindcss.com',title:'Tailwind v4 Docs',isGolden:false,addedFrom:'manual',openedAt:daysAgo(20)},
+    {id:'t4',url:'https://ui.shadcn.com',title:'shadcn/ui Components',isGolden:true,addedFrom:'manual',openedAt:daysAgo(16)},
+   ],
+   todos:[
+    {id:'d1',text:'Set up monorepo structure',isDone:true,order:0},
+    {id:'d2',text:'Build bento grid layout',isDone:true,order:1},
+    {id:'d3',text:'Wire Supabase auth',isDone:false,order:2},
+    {id:'d4',text:'Golden links enforcement',isDone:false,order:3},
+    {id:'d5',text:'Component accessibility audit',isDone:false,order:4},
+   ],
+   scratchpad:{content:'react-grid-layout v2 hook-based API.\n\nTailwind v4 — CSS-first, no config file.\n\nmotion/react for animations. Not framer-motion.'},
+   music:{type:'youtube',url:'https://www.youtube.com/watch?v=jfKfPfyJRdk',label:'lofi hip hop radio'},
+   people:[
+    {id:'p1',name:'Alice Kim',role:'Designer',avatarInitials:'AK',avatarColor:'blue'},
+    {id:'p2',name:'Jake Davis',role:'Engineer',avatarInitials:'JD',avatarColor:'teal'},
+    {id:'p3',name:'Sara Reyes',role:'PM',avatarInitials:'SR',avatarColor:'coral'},
+   ],
+  },
+  {id:'2',name:'Q1 Planning',description:'Roadmap, OKRs, and team sync',color:'teal',icon:'📋',
+   isArchived:false,createdAt:daysAgo(10),lastOpenedAt:daysAgo(1),
+   parkedNote:'Waiting on OKR feedback from Min — resume at roadmap doc',parkedAt:daysAgo(1),parkedTabIds:['t5'],
+   tabs:[{id:'t5',url:'https://notion.so',title:'Notion — Roadmap',isGolden:true,addedFrom:'manual',openedAt:daysAgo(1)}],
+   todos:[{id:'d6',text:'Define OKRs',isDone:true,order:0},{id:'d7',text:'Review with team',isDone:false,order:1}],
+   scratchpad:{content:'Key metric: 1 000 active stashes by end of Q1.'},
+   music:null,
+   people:[{id:'p4',name:'Min Park',role:'CEO',avatarInitials:'MP',avatarColor:'purple'}],
+  },
+  {id:'3',name:'Bug Bash',description:'P0 and P1 issues',color:'coral',icon:'🐛',
+   isArchived:false,createdAt:daysAgo(4),lastOpenedAt:daysAgo(2),
+   tabs:[],todos:[{id:'d8',text:'Fix tab sync race condition',isDone:false,order:0}],
+   scratchpad:{content:''},music:null,people:[],
+  },
+  {id:'arch1',name:'Old Landing Page',description:'v1 marketing site — sunset',color:'amber',icon:'🚀',
+   isArchived:true,createdAt:daysAgo(65),archivedAt:daysAgo(5),lastOpenedAt:daysAgo(35),
+   tabs:[{id:'t6',url:'https://vercel.com',title:'Vercel Deploy',isGolden:false,addedFrom:'manual'}],
+   todos:[{id:'d9',text:'Hand off assets to design team',isDone:true,order:0}],
+   scratchpad:{content:''},music:null,people:[],
+  },
+  {id:'arch2',name:'Onboarding Revamp',description:'User research & flows',color:'purple',icon:'🎨',
+   isArchived:true,createdAt:daysAgo(50),archivedAt:daysAgo(20),lastOpenedAt:daysAgo(30),
+   tabs:[],todos:[{id:'d10',text:'User interviews done',isDone:true,order:0}],
+   scratchpad:{content:''},music:null,people:[],
+  },
+]
+
+/* ── Atoms ───────────────────────────────────────────────────── */
+function useHover(){const[h,s]=useState(false);return[h,{onMouseEnter:()=>s(true),onMouseLeave:()=>s(false)}]}
+
+function Ghost({children,onClick,danger=false}){
+  const[h,hp]=useHover()
+  return<button onClick={onClick}{...hp}style={{fontSize:11,fontWeight:500,padding:'3px 8px',borderRadius:6,
+    border:`1px solid ${h?(danger?'rgba(251,146,60,0.3)':T.borderH):'transparent'}`,
+    background:h?(danger?'rgba(251,146,60,0.08)':T.elevated):'transparent',cursor:'pointer',
+    color:h?(danger?T.danger:T.t1):danger?'rgba(251,146,60,0.6)':T.t3,transition:'all 150ms'}}>{children}</button>
+}
+
+function DInput({value,onChange,onKeyDown,placeholder,type='text',autoFocus=false}){
+  const[f,sf]=useState(false)
+  return<input type={type}value={value}onChange={onChange}onKeyDown={onKeyDown}
+    placeholder={placeholder}autoFocus={autoFocus}onFocus={()=>sf(true)}onBlur={()=>sf(false)}
+    style={{width:'100%',fontSize:12,color:T.t1,outline:'none',padding:'7px 11px',borderRadius:9,
+      border:`1px solid ${f?T.borderS:T.border}`,background:f?T.input:T.elevated,transition:'all 150ms'}}/>
+}
+
+function Box({title,icon,children,actions,badge,style:sty,className}){
+  const[h,hp]=useHover()
+  return<div{...hp}className={className}style={{display:'flex',flexDirection:'column',overflow:'hidden',background:T.card,
+    border:`1px solid ${h?T.borderH:T.border}`,borderRadius:16,transition:'border-color 200ms',...sty}}>
+    <div style={{display:'flex',alignItems:'center',gap:7,padding:'10px 16px',flexShrink:0,
+      borderBottom:`1px solid rgba(255,255,255,0.035)`}}>
+      <span style={{fontSize:13,lineHeight:1,opacity:0.7}}>{icon}</span>
+      <span style={{flex:1,fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em'}}>{title}</span>
+      {badge&&<span style={{fontSize:10,fontWeight:600,color:T.t3,fontVariantNumeric:'tabular-nums'}}>{badge}</span>}
+      {actions&&<div style={{display:'flex',gap:4}}>{actions}</div>}
+    </div>
+    <div style={{flex:1,overflow:'auto',padding:16}}>{children}</div>
+  </div>
+}
+
+function AvatarBadge({initials,color,size=32}){
+  const a=ACCENT[color]||ACCENT.blue
+  return<div style={{width:size,height:size,borderRadius:'50%',flexShrink:0,display:'flex',
+    alignItems:'center',justifyContent:'center',background:a.bg,border:`1px solid ${a.base}30`,
+    fontSize:size<32?10:11,fontWeight:700,color:a.base,userSelect:'none'}}>{initials}</div>
+}
+
+/* ── Favicon ─────────────────────────────────────────────────── */
+function TabFavicon({url}){
+  const[err,setErr]=useState(false)
+  let host='';try{host=new URL(url).hostname}catch{}
+  if(err||!host)return<span style={{width:13,height:13,borderRadius:3,background:T.elevated,flexShrink:0,display:'inline-block'}}/>
+  return<img src={`https://www.google.com/s2/favicons?sz=16&domain=${host}`}
+    width={13}height={13}alt=""style={{borderRadius:2,flexShrink:0,opacity:0.8}}onError={()=>setErr(true)}/>
+}
+
+/* ── Progress ring ───────────────────────────────────────────── */
+function ProgressRing({pct,done,total,acc,size=52}){
+  const stroke=3,r=(size-stroke*2)/2,circ=2*Math.PI*r,offset=circ*(1-pct/100)
+  const cx=size/2,cy=size/2
+  return<div style={{position:'relative',width:size,height:size,flexShrink:0}}>
+    <svg width={size}height={size}viewBox={`0 0 ${size} ${size}`}style={{transform:'rotate(-90deg)'}}>
+      <circle cx={cx}cy={cy}r={r}fill="none"stroke={T.elevated}strokeWidth={stroke}/>
+      <circle cx={cx}cy={cy}r={r}fill="none"stroke={acc.base}strokeWidth={stroke}
+        strokeDasharray={circ}strokeDashoffset={offset}strokeLinecap="round"
+        style={{transition:'stroke-dashoffset 600ms ease-out',filter:`drop-shadow(0 0 3px ${acc.glow})`}}/>
+    </svg>
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',
+      alignItems:'center',justifyContent:'center'}}>
+      <span style={{fontSize:11,fontWeight:700,color:acc.base,lineHeight:1}}>{done}</span>
+      <span style={{fontSize:8,color:T.t3,lineHeight:1,marginTop:1}}>/{total}</span>
+    </div>
+  </div>
+}
+
+/* ── Empty state ─────────────────────────────────────────────── */
+function EmptyBox({icon,line1,line2,action}){
+  return<div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+    height:'100%',gap:8,padding:'0 16px',textAlign:'center',opacity:0.55}}>
+    <span style={{fontSize:26,lineHeight:1,marginBottom:2}}>{icon}</span>
+    <span style={{fontSize:13,color:T.t2,fontWeight:500}}>{line1}</span>
+    {line2&&<span style={{fontSize:11,color:T.t3,lineHeight:1.5}}>{line2}</span>}
+    {action}
+  </div>
+}
+
+/* ── Nav ─────────────────────────────────────────────────────── */
+function StashPill({stash,active,onClick}){
+  const[h,hp]=useHover();const a=ACCENT[stash.color];const on=active||h
+  return<button onClick={onClick}{...hp}style={{display:'flex',alignItems:'center',gap:7,
+    padding:'5px 11px 5px 9px',borderRadius:9,
+    border:`1px solid ${active?a.base+'33':'transparent'}`,
+    background:active?a.bg:h?T.elevated:'transparent',cursor:'pointer',flexShrink:0,
+    transition:'all 150ms ease-out'}}>
+    <span style={{width:7,height:7,borderRadius:'50%',background:a.base,flexShrink:0,
+      opacity:on?1:0.4,boxShadow:active?`0 0 8px 1px ${a.glow}`:'none',transition:'all 200ms'}}/>
+    <span style={{fontSize:13,fontWeight:active?500:400,whiteSpace:'nowrap',letterSpacing:'-0.01em',
+      color:active?T.t1:h?T.t2:T.t3,transition:'color 150ms'}}>{stash.name}</span>
+  </button>
+}
+
+function NavIconBtn({children,onClick,title}){
+  const[h,hp]=useHover()
+  return<button onClick={onClick}{...hp}title={title}style={{width:30,height:30,display:'flex',
+    alignItems:'center',justifyContent:'center',borderRadius:8,
+    border:`1px solid ${h?T.borderH:'transparent'}`,background:h?T.elevated:'transparent',
+    cursor:'pointer',color:h?T.t1:T.t3,transition:'all 150ms'}}>{children}</button>
+}
+
+function Nav({stashes,activeId,onSelect,onNew,onSearch,onArchive,onSettings,onProfile,showSettings,theme,onToggleTheme}){
+  const mob=useMobile()
+  const[drawer,setDrawer]=useState(false)
+  const active=stashes.find(s=>s.id===activeId)
+  const acc=active?ACCENT[active.color]:ACCENT.blue
+
+  return<>
+  <nav style={{height:mob?52:48,background:T.nav,borderBottom:`1px solid ${T.border}`,
+    display:'flex',alignItems:'center',padding:`0 ${mob?12:16}px`,gap:6,flexShrink:0}}>
+    <span style={{fontFamily:T.serif,fontStyle:'italic',fontWeight:500,fontSize:20,color:T.t1,
+      letterSpacing:'-0.01em',marginRight:mob?6:10,userSelect:'none',flexShrink:0}}>Stash</span>
+    <div style={{width:1,height:16,background:T.border,marginRight:4,flexShrink:0}}/>
+
+    {/* Desktop pills */}
+    <div className="nav-pills"style={{display:'flex',alignItems:'center',gap:2,overflowX:'auto',flex:1,scrollbarWidth:'none'}}>
+      {stashes.filter(s=>!s.isArchived).map(s=><StashPill key={s.id}stash={s}active={s.id===activeId}onClick={()=>onSelect(s.id)}/>)}
+    </div>
+
+    {/* Mobile: current stash pill → opens drawer */}
+    <button className="nav-mobile-select"onClick={()=>setDrawer(true)}
+      style={{flex:1,alignItems:'center',gap:7,padding:'5px 10px',borderRadius:9,
+        border:`1px solid ${acc.base}33`,background:acc.bg,cursor:'pointer',
+        fontSize:13,fontWeight:500,color:T.t1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+      <span style={{width:7,height:7,borderRadius:'50%',background:acc.base,
+        boxShadow:`0 0 8px ${acc.glow}`,display:'inline-block',marginRight:7,flexShrink:0}}/>
+      {active?.name||'Select stash'} <span style={{color:T.t3,marginLeft:4,fontSize:11}}>▾</span>
+    </button>
+
+    <div style={{display:'flex',alignItems:'center',gap:mob?4:5,marginLeft:mob?4:8,flexShrink:0}}>
+      <NavIconBtn title={theme==='dark'?'Light mode':'Dark mode'}onClick={onToggleTheme}>
+        {theme==='dark'
+          ?<svg width="14"height="14"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.6"strokeLinecap="round">
+            <circle cx="8"cy="8"r="3.2"/>
+            <path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3.05 3.05l1.27 1.27M11.68 11.68l1.27 1.27M3.05 12.95l1.27-1.27M11.68 4.32l1.27-1.27"/>
+          </svg>
+          :<svg width="14"height="14"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.6"strokeLinecap="round"strokeLinejoin="round">
+            <path d="M13.5 9.5A6 6 0 116.5 2.5a4.7 4.7 0 007 7z"/>
+          </svg>}
+      </NavIconBtn>
+      <NavIconBtn title="Search (⌘K)"onClick={onSearch}>
+        <svg width="14"height="14"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round">
+          <circle cx="7"cy="7"r="5"/><line x1="11"y1="11"x2="14.5"y2="14.5"/>
+        </svg>
+      </NavIconBtn>
+      {!mob&&<NavIconBtn title="Archive"onClick={onArchive}>
+        <svg width="14"height="14"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round"strokeLinejoin="round">
+          <rect x="1"y="3"width="14"height="3"rx="1"/><path d="M2 6v7a1 1 0 001 1h10a1 1 0 001-1V6"/><line x1="6"y1="10"x2="10"y2="10"/>
+        </svg>
+      </NavIconBtn>}
+      {!mob&&showSettings&&<NavIconBtn title="Stash settings"onClick={onSettings}>
+        <svg width="14"height="14"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round"strokeLinejoin="round">
+          <circle cx="8"cy="8"r="2.5"/>
+          <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/>
+        </svg>
+      </NavIconBtn>}
+      {mob&&<NavIconBtn title="More"onClick={()=>setDrawer(true)}>
+        <svg width="14"height="14"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round">
+          <line x1="2"y1="4"x2="14"y2="4"/><line x1="2"y1="8"x2="14"y2="8"/><line x1="2"y1="12"x2="14"y2="12"/>
+        </svg>
+      </NavIconBtn>}
+      {!mob&&<button onClick={onNew}style={{display:'flex',alignItems:'center',gap:5,padding:'5px 12px',
+        borderRadius:9,border:`1px solid ${T.borderH}`,background:'transparent',cursor:'pointer',
+        fontSize:13,fontWeight:500,color:T.t3,transition:'all 150ms'}}
+        onMouseEnter={e=>{e.currentTarget.style.background=T.elevated;e.currentTarget.style.color=T.t1}}
+        onMouseLeave={e=>{e.currentTarget.style.background='transparent';e.currentTarget.style.color=T.t3}}>
+        <span style={{fontSize:15,lineHeight:1,marginTop:-1}}>+</span><span>New stash</span>
+      </button>}
+      <button onClick={onProfile}style={{width:30,height:30,borderRadius:'50%',border:'none',cursor:'pointer',
+        background:'linear-gradient(135deg,#38BDF8 0%,#C084FC 100%)',
+        display:'flex',alignItems:'center',justifyContent:'center',
+        fontSize:11,fontWeight:700,color:'#0A0908',userSelect:'none',
+        transition:'opacity 150ms',flexShrink:0}}
+        onMouseEnter={e=>e.currentTarget.style.opacity='0.8'}
+        onMouseLeave={e=>e.currentTarget.style.opacity='1'}>AK</button>
+    </div>
+  </nav>
+
+  {/* Mobile drawer */}
+  {drawer&&<div onClick={()=>setDrawer(false)}style={{position:'fixed',inset:0,zIndex:80,
+    background:'rgba(0,0,0,0.6)',backdropFilter:'blur(4px)',animation:'fadeIn 150ms ease-out'}}>
+    <div onClick={e=>e.stopPropagation()}style={{position:'absolute',left:0,top:0,bottom:0,width:280,
+      background:T.panel,borderRight:`1px solid ${T.borderH}`,
+      display:'flex',flexDirection:'column',animation:'slideInL 200ms ease-out'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',
+        padding:'16px 20px',borderBottom:`1px solid ${T.border}`}}>
+        <span style={{fontFamily:T.serif,fontStyle:'italic',fontSize:20,color:T.t1}}>Stash</span>
+        <button onClick={()=>setDrawer(false)}style={{background:'none',border:'none',cursor:'pointer',color:T.t3,fontSize:18,padding:4}}>✕</button>
+      </div>
+      <div style={{flex:1,overflow:'auto',padding:'12px 8px'}}>
+        <p style={{fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em',padding:'0 12px',marginBottom:6}}>Stashes</p>
+        {stashes.filter(s=>!s.isArchived).map(s=><button key={s.id}onClick={()=>{onSelect(s.id);setDrawer(false)}}style={{
+          width:'100%',display:'flex',alignItems:'center',gap:9,padding:'9px 12px',borderRadius:9,
+          border:'none',background:s.id===activeId?ACCENT[s.color].bg:'transparent',
+          cursor:'pointer',marginBottom:2,
+          color:s.id===activeId?T.t1:T.t2,fontSize:13,fontWeight:s.id===activeId?500:400,
+          transition:'all 150ms'}}>
+          <span style={{width:7,height:7,borderRadius:'50%',background:ACCENT[s.color].base,
+            boxShadow:s.id===activeId?`0 0 6px ${ACCENT[s.color].glow}`:'none',flexShrink:0}}/>
+          {s.name}
+        </button>)}
+      </div>
+      <div style={{borderTop:`1px solid ${T.border}`,padding:'12px 8px',display:'flex',flexDirection:'column',gap:4}}>
+        {[['+ New stash',onNew],['Archive',onArchive],[showSettings?'Settings':null,onSettings],['Profile',onProfile]]
+          .filter(([l])=>l).map(([lbl,fn])=><button key={lbl}onClick={()=>{fn?.();setDrawer(false)}}style={{
+            width:'100%',padding:'9px 12px',borderRadius:9,border:'none',background:'transparent',
+            cursor:'pointer',color:T.t2,fontSize:13,fontWeight:500,textAlign:'left',transition:'all 150ms'}}
+            onMouseEnter={e=>e.currentTarget.style.background=T.elevated}
+            onMouseLeave={e=>e.currentTarget.style.background='transparent'}>{lbl}</button>)}
+      </div>
+    </div>
+  </div>}
+  </>
+}
+
+/* ── Ambient bg ──────────────────────────────────────────────── */
+function AmbientBg({stash}){
+  const a=ACCENT[stash.color]
+  return<>
+    <div style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:0,
+      background:`radial-gradient(ellipse 80% 55% at 50% -8%,${a.glow} 0%,transparent 70%)`,
+      transition:'background 700ms ease-out'}}/>
+    <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',
+      fontSize:'28vw',lineHeight:1,opacity:0.032,pointerEvents:'none',userSelect:'none',zIndex:0}}>
+      {stash.icon}
+    </div>
+    <div style={{position:'absolute',bottom:-12,right:16,fontFamily:T.serif,fontStyle:'italic',
+      fontWeight:300,fontSize:'12vw',lineHeight:1,whiteSpace:'nowrap',color:T.t1,
+      opacity:0.03,pointerEvents:'none',userSelect:'none',zIndex:0,letterSpacing:'-0.03em',
+      overflow:'hidden',maxWidth:'90%',textAlign:'right'}}>
+      {stash.name}
+    </div>
+  </>
+}
+
+/* ── Toast system ────────────────────────────────────────────── */
+function useToasts(){
+  const[toasts,setToasts]=useState([])
+  const addToast=useCallback((msg,type='info',duration=3500,action=null)=>{
+    const id=uid()
+    setToasts(p=>[...p,{id,msg,type,duration,action}])
+    setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),duration)
+    return id
+  },[])
+  const removeToast=useCallback(id=>setToasts(p=>p.filter(t=>t.id!==id)),[])
+  return{toasts,addToast,removeToast}
+}
+
+const TOAST_COLORS={
+  info:   {bg:'rgba(56,189,248,0.12)',  border:'rgba(56,189,248,0.3)',  icon:'ℹ', text:'#38BDF8'},
+  success:{bg:'rgba(110,231,183,0.12)', border:'rgba(110,231,183,0.3)', icon:'✓', text:'#6EE7B7'},
+  warning:{bg:'rgba(252,211,77,0.12)',  border:'rgba(252,211,77,0.3)',  icon:'⚠', text:'#FCD34D'},
+  error:  {bg:'rgba(244,120,120,0.12)', border:'rgba(244,120,120,0.3)', icon:'✕', text:'#F47878'},
+}
+
+function ToastContainer({toasts,removeToast}){
+  if(!toasts.length)return null
+  return<div style={{position:'fixed',bottom:24,right:20,zIndex:90,
+    display:'flex',flexDirection:'column',gap:8,alignItems:'flex-end',pointerEvents:'none'}}>
+    {toasts.map(t=>{
+      const c=TOAST_COLORS[t.type]||TOAST_COLORS.info
+      return<div key={t.id}style={{
+        display:'flex',alignItems:'center',gap:10,padding:'10px 14px',
+        background:T.modal,border:`1px solid ${c.border}`,
+        borderRadius:12,boxShadow:'0 8px 32px rgba(0,0,0,0.4)',
+        minWidth:240,maxWidth:340,pointerEvents:'all',
+        animation:'fadeUp 200ms ease-out',
+      }}>
+        <span style={{fontSize:13,color:c.text,flexShrink:0,
+          background:c.bg,width:22,height:22,borderRadius:'50%',
+          display:'flex',alignItems:'center',justifyContent:'center',
+          fontWeight:700,lineHeight:1}}>{c.icon}</span>
+        <span style={{flex:1,fontSize:12,color:T.t2,lineHeight:1.4}}>{t.msg}</span>
+        {t.action&&<button onClick={()=>{t.action.onClick();removeToast(t.id)}}style={{
+          background:c.bg,border:`1px solid ${c.border}`,borderRadius:7,cursor:'pointer',
+          color:c.text,fontSize:11,fontWeight:700,padding:'3px 10px',flexShrink:0,
+          letterSpacing:'0.02em'}}>{t.action.label}</button>}
+        <button onClick={()=>removeToast(t.id)}style={{background:'none',border:'none',
+          cursor:'pointer',color:T.t3,fontSize:13,padding:0,flexShrink:0,lineHeight:1}}>✕</button>
+      </div>
+    })}
+  </div>
+}
+
+/* ── Archive warning ─────────────────────────────────────────── */
+function ArchiveWarning({stash,onArchive,onDismiss}){
+  const days=Math.floor((NOW-new Date(stash.createdAt).getTime())/864e5)
+  const remaining=AUTO_ARCHIVE-days
+  if(days<AUTO_ARCHIVE-ARCHIVE_WARN)return null
+  const a=ACCENT.amber
+  return<div style={{margin:'0 20px 8px',padding:'8px 14px',borderRadius:10,flexShrink:0,
+    background:a.bg,border:`1px solid ${a.base}40`,display:'flex',alignItems:'center',gap:10,
+    zIndex:1,position:'relative',animation:'fadeUp 200ms ease-out'}}>
+    <span style={{fontSize:13}}>⚠️</span>
+    <span style={{flex:1,fontSize:12,color:a.base}}>
+      Auto-archives in <strong>{remaining} day{remaining!==1?'s':''}</strong> — open a tab to keep it active.
+    </span>
+    <Ghost onClick={onArchive}>Archive now</Ghost>
+    <Ghost onClick={onDismiss}>Dismiss</Ghost>
+  </div>
+}
+
+/* ── Headline ────────────────────────────────────────────────── */
+function Headline({stash,onShare,onPark,onAddDeadline}){
+  const a=ACCENT[stash.color]
+  return<div style={{padding:'20px 24px 10px',flexShrink:0,position:'relative',zIndex:1}}>
+    <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:3}}>
+      <span style={{fontSize:18,lineHeight:1,filter:`drop-shadow(0 0 10px ${a.glow})`}}>{stash.icon}</span>
+      <h1 style={{fontSize:21,fontWeight:600,color:T.t1,letterSpacing:'-0.025em',lineHeight:1}}>{stash.name}</h1>
+      {stash.description&&<p style={{fontSize:12,color:T.t3,marginLeft:4}}>{stash.description}</p>}
+      <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:8}}>
+        {!stash.deadline&&<button onClick={onAddDeadline}title="Set a target date for this stash"
+          style={{fontSize:11,fontWeight:600,padding:'4px 11px',borderRadius:7,whiteSpace:'nowrap',flexShrink:0,
+          border:`1px dashed ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer',
+          transition:'all 150ms',letterSpacing:'0.02em'}}
+          onMouseEnter={e=>{e.currentTarget.style.borderColor=T.borderH;e.currentTarget.style.color=T.t1}}
+          onMouseLeave={e=>{e.currentTarget.style.borderColor=T.border;e.currentTarget.style.color=T.t3}}>
+          ⏱ + Deadline</button>}
+        <button onClick={onPark}title="Park this session with a note for future you"
+          style={{fontSize:11,fontWeight:600,padding:'4px 11px',borderRadius:7,
+          border:`1px solid ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer',
+          transition:'all 150ms',letterSpacing:'0.02em'}}
+          onMouseEnter={e=>{e.currentTarget.style.borderColor=T.borderH;e.currentTarget.style.color=T.t1}}
+          onMouseLeave={e=>{e.currentTarget.style.borderColor=T.border;e.currentTarget.style.color=T.t3}}>
+          📌 Park</button>
+        <button onClick={onShare}style={{fontSize:11,fontWeight:600,padding:'4px 11px',borderRadius:7,
+          border:`1px solid ${a.base}40`,background:a.bg,color:a.base,cursor:'pointer',
+          transition:'all 150ms',letterSpacing:'0.02em'}}>Share →</button>
+      </div>
+    </div>
+  </div>
+}
+
+/* ── Quick capture ──────────────────────────────────────── */
+function QuickCapture({acc,onCapture,isEmpty=false}){
+  const[v,setV]=useState('')
+  const[f,setF]=useState(false)
+  function handleKey(e){
+    if(e.key!=='Enter'||!v.trim())return
+    onCapture(v);setV('')
+  }
+  const hintChip={background:'none',border:'none',cursor:'pointer',padding:0,
+    fontSize:11,color:acc.base,fontWeight:500,textDecoration:'underline',
+    textDecorationColor:acc.base+'50',textUnderlineOffset:2,fontFamily:'inherit'}
+  return<div style={{margin:'0 24px 10px',position:'relative',zIndex:1,flexShrink:0}}>
+    <div style={{display:'flex',alignItems:'center',gap:9,padding:'8px 14px',borderRadius:11,
+      border:`1px solid ${f?acc.base+'50':T.border}`,
+      background:f?T.input:T.card,
+      boxShadow:f?`0 0 16px ${acc.glow}`:'none',
+      transition:'all 200ms ease-out'}}>
+      <span style={{fontSize:13,color:f?acc.base:T.t3,flexShrink:0,transition:'color 200ms'}}>⚡</span>
+      <input value={v}onChange={e=>setV(e.target.value)}onKeyDown={handleKey}
+        onFocus={()=>setF(true)}onBlur={()=>setF(false)}
+        placeholder="Capture anything — a link becomes a tab, text becomes a todo, long notes go to scratchpad"
+        style={{flex:1,fontSize:13,color:T.t1,background:'transparent',border:'none',outline:'none'}}/>
+      <kbd style={{fontSize:9,color:T.t4,background:T.elevated,border:`1px solid ${T.border}`,
+        borderRadius:4,padding:'2px 6px',flexShrink:0,opacity:f?1:0,transition:'opacity 150ms'}}>↵</kbd>
+    </div>
+    {isEmpty&&<div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:6,padding:'7px 14px 0',
+      fontSize:11,color:T.t3,animation:'fadeUp 300ms ease-out'}}>
+      <span style={{fontSize:10}}>✨</span>
+      <span>This stash is empty — try it:</span>
+      <button style={hintChip}onClick={()=>onCapture('react.dev')}>paste a link</button>
+      <span style={{color:T.t4}}>→ becomes a tab ·</span>
+      <button style={hintChip}onClick={()=>onCapture('Review the design tokens')}>type a task</button>
+      <span style={{color:T.t4}}>→ becomes a todo</span>
+    </div>}
+  </div>
+}
+
+/* ── Welcome back banner ────────────────────────────────── */
+function WelcomeBack({stash,onResume,onDismiss}){
+  const a=ACCENT[stash.color]
+  const lastOpen=stash.lastOpenedAt?Math.floor((NOW-new Date(stash.lastOpenedAt).getTime())/864e5):null
+  const undone=stash.todos.filter(t=>!t.isDone).length
+  const golden=stash.tabs.filter(t=>t.isGolden).length
+  const parked=(stash.parkedTabIds||[]).filter(id=>stash.tabs.some(t=>t.id===id)).length
+  const parts=[]
+  if(stash.tabs.length)parts.push(`${stash.tabs.length} tab${stash.tabs.length>1?'s':''}`)
+  if(undone)parts.push(`${undone} unfinished todo${undone>1?'s':''}`)
+  return<div style={{margin:'0 24px 10px',position:'relative',zIndex:1,flexShrink:0,
+    display:'flex',alignItems:'center',gap:12,padding:'12px 16px',borderRadius:12,
+    background:a.bg,border:`1px solid ${a.base}35`,
+    animation:'fadeUp 300ms ease-out'}}>
+    <span style={{fontSize:16,flexShrink:0,filter:`drop-shadow(0 0 8px ${a.glow})`}}>👋</span>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontSize:13,fontWeight:600,color:T.t1,marginBottom:1}}>
+        Welcome back{lastOpen>0?` — it's been ${lastOpen} day${lastOpen>1?'s':''}`:''}
+      </div>
+      <div style={{fontSize:12,color:T.t2}}>
+        {stash.parkedNote
+          ?<><span style={{color:a.base,fontWeight:600}}>📌 “{stash.parkedNote}”</span>{parts.length>0&&` · you left ${parts.join(' and ')}`}</>
+          :parts.length>0?`You left ${parts.join(' and ')} here.`:'Everything is where you left it.'}
+      </div>
+    </div>
+    {(golden>0||stash.tabs.length>0)&&<button onClick={onResume}style={{
+      fontSize:12,fontWeight:700,padding:'8px 16px',borderRadius:9,flexShrink:0,
+      border:`1px solid ${a.base}60`,background:a.bg,color:a.base,cursor:'pointer',
+      boxShadow:`0 0 14px ${a.glow}`,transition:'all 150ms',letterSpacing:'0.02em'}}
+      title={parked>0?'Reopens exactly the tabs that were open when you parked':'Reopens golden links'}>
+      {parked>0?`Reopen ${parked} tab${parked>1?'s':''} →`:'Resume session →'}</button>}
+    <button onClick={onDismiss}style={{background:'none',border:'none',cursor:'pointer',
+      color:T.t3,fontSize:13,padding:2,flexShrink:0,lineHeight:1}}>✕</button>
+  </div>
+}
+
+/* ── Park note strip ────────────────────────────────────── */
+function ParkStrip({acc,onSave,onCancel}){
+  const[note,setNote]=useState('')
+  return<div style={{margin:'0 24px 10px',position:'relative',zIndex:1,flexShrink:0,
+    display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderRadius:11,
+    background:T.card,border:`1px solid ${T.borderH}`,animation:'fadeUp 200ms ease-out'}}>
+    <span style={{fontSize:13,flexShrink:0}}>📌</span>
+    <input autoFocus value={note}onChange={e=>setNote(e.target.value)}
+      onKeyDown={e=>{if(e.key==='Enter')onSave(note.trim());if(e.key==='Escape')onCancel()}}
+      placeholder="Leave a note for future you — where did you stop? what's next?"
+      style={{flex:1,fontSize:13,color:T.t1,background:'transparent',border:'none',outline:'none'}}/>
+    <button onClick={()=>onSave(note.trim())}style={{fontSize:11,fontWeight:600,padding:'5px 12px',
+      borderRadius:7,border:`1px solid ${acc.base}50`,background:acc.bg,color:acc.base,cursor:'pointer'}}>Park it</button>
+    <button onClick={onCancel}style={{fontSize:11,padding:'5px 10px',borderRadius:7,
+      border:`1px solid ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer'}}>Cancel</button>
+  </div>
+}
+
+/* ── Deadline strip — inline picker when no deadline set ── */
+function DeadlineStrip({acc,onSet,onCancel}){
+  const[d,setD]=useState('')
+  return<div style={{margin:'0 24px 10px',position:'relative',zIndex:1,flexShrink:0,
+    display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderRadius:11,
+    background:T.card,border:`1px solid ${T.borderH}`,animation:'fadeUp 200ms ease-out'}}>
+    <span style={{fontSize:13,flexShrink:0}}>⏱</span>
+    <span style={{fontSize:12,color:T.t2,flexShrink:0}}>Target date for this stash</span>
+    <input autoFocus type="date"value={d}onChange={e=>setD(e.target.value)}
+      min={new Date().toISOString().split('T')[0]}
+      onKeyDown={e=>{if(e.key==='Enter'&&d)onSet(d);if(e.key==='Escape')onCancel()}}
+      style={{flex:1,fontSize:12,color:T.t1,padding:'5px 10px',borderRadius:8,
+        border:`1px solid ${T.borderS}`,background:T.input,outline:'none',colorScheme:'dark'}}/>
+    <button onClick={()=>{if(d)onSet(d)}}style={{fontSize:11,fontWeight:600,padding:'5px 12px',
+      borderRadius:7,border:`1px solid ${acc.base}50`,background:acc.bg,color:acc.base,cursor:'pointer',
+      opacity:d?1:0.5,transition:'opacity 150ms'}}>Set deadline</button>
+    <button onClick={onCancel}style={{fontSize:11,padding:'5px 10px',borderRadius:7,
+      border:`1px solid ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer'}}>Cancel</button>
+  </div>
+}
+
+/* ── Tabs box ────────────────────────────────────────────────── */
+function TabsBox({tabs,acc,onAdd,onRemove,onToggleGolden,onOpen,onSweep}){
+  const[input,setInput]=useState('')
+  const[hov,setHov]=useState(null)
+  const STALE_MS=14*864e5
+  const isStale=t=>!t.isGolden&&(NOW-new Date(t.openedAt||t.addedAt||NOW).getTime())>STALE_MS
+  const staleCount=tabs.filter(isStale).length
+  function handleKey(e){
+    if(e.key!=='Enter')return
+    const raw=input.trim();if(!raw)return
+    const url=raw.startsWith('http')?raw:`https://${raw}`
+    const title=url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]
+    onAdd(url,title);setInput('')
+  }
+  const isDup=input.trim()&&tabs.some(t=>t.url===(input.trim().startsWith('http')?input.trim():`https://${input.trim()}`))
+  return<div style={{display:'flex',flexDirection:'column',height:'100%',gap:10}}>
+    {tabs.length===0
+      ?<EmptyBox icon="🔗" line1="No tabs yet"line2="Paste a URL below and press Enter to add your first tab"/>
+      :<ul style={{listStyle:'none',display:'flex',flexDirection:'column',gap:1,flex:1,overflow:'auto'}}>
+        {tabs.map(tab=>{
+          const stale=isStale(tab)
+          return<li key={tab.id}onMouseEnter={()=>setHov(tab.id)}onMouseLeave={()=>setHov(null)}
+            style={{display:'flex',alignItems:'center',gap:8,padding:'6px 10px',borderRadius:9,
+              background:hov===tab.id?T.elevated:'transparent',
+              borderLeft:hov===tab.id?`2px solid ${acc.base}60`:'2px solid transparent',
+              opacity:stale&&hov!==tab.id?0.5:1,
+              transition:'all 130ms ease-out'}}>
+            <button onClick={()=>onToggleGolden(tab.id)}style={{background:'none',border:'none',
+              cursor:'pointer',fontSize:12,lineHeight:1,padding:0,flexShrink:0,
+              color:tab.isGolden?'#FCD34D':T.t4,
+              filter:tab.isGolden?'drop-shadow(0 0 4px rgba(252,211,77,0.6))':'none',
+              transition:'all 150ms'}}>★</button>
+            <TabFavicon url={tab.url}/>
+            <div style={{flex:1,minWidth:0}}>
+              <a href={tab.url}target="_blank"rel="noreferrer"onClick={()=>onOpen&&onOpen(tab.id)}
+                style={{display:'block',fontSize:13,
+                color:hov===tab.id?T.t1:T.t2,textDecoration:'none',
+                overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',
+                fontWeight:tab.isGolden?500:400,transition:'color 130ms'}}>{tab.title}</a>
+              <span style={{display:'block',fontSize:10,color:T.t4,
+                fontFamily:"'Geist Mono',monospace",
+                overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginTop:1}}>{tab.url}</span>
+            </div>
+            {stale&&<span style={{fontSize:9,color:T.t4,flexShrink:0,fontStyle:'italic'}}>stale</span>}
+            <button onClick={()=>onRemove(tab.id)}style={{background:'none',border:'none',cursor:'pointer',
+              fontSize:11,color:T.danger,padding:0,flexShrink:0,
+              opacity:hov===tab.id?1:0,transition:'opacity 120ms'}}>✕</button>
+          </li>
+        })}
+      </ul>}
+    <div>
+      {staleCount>0&&<button onClick={()=>onSweep&&onSweep()}style={{
+        fontSize:10,fontWeight:600,padding:'3px 9px',borderRadius:6,marginBottom:6,
+        border:`1px dashed ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer',
+        transition:'all 150ms'}}
+        onMouseEnter={e=>{e.currentTarget.style.borderColor=acc.base+'50';e.currentTarget.style.color=acc.base}}
+        onMouseLeave={e=>{e.currentTarget.style.borderColor=T.border;e.currentTarget.style.color=T.t3}}>
+        🧹 Sweep {staleCount} stale tab{staleCount>1?'s':''}</button>}
+      {isDup&&<p style={{fontSize:10,color:ACCENT.amber.base,marginBottom:4}}>Already in this stash — will be duplicated.</p>}
+      <DInput value={input}onChange={e=>setInput(e.target.value)}onKeyDown={handleKey}
+        placeholder="Paste a URL and press Enter"type="url"/>
+    </div>
+  </div>
+}
+
+/* ── Golden Links ────────────────────────────────────────────── */
+function GoldenLinksBox({tabs,acc}){
+  const golden=tabs.filter(t=>t.isGolden)
+  if(golden.length===0)return<EmptyBox icon="★"
+    line1="No golden links yet"line2="Star any tab to pin it here. Max 10 per stash."/>
+  return<div style={{display:'flex',flexDirection:'column',gap:6}}>
+    {golden.map(tab=>(
+      <a key={tab.id}href={tab.url}target="_blank"rel="noreferrer"style={{
+        display:'flex',alignItems:'center',gap:8,padding:'7px 10px',borderRadius:9,
+        background:T.elevated,border:`1px solid ${T.border}`,textDecoration:'none',
+        transition:'all 150ms'}}
+        onMouseEnter={e=>{e.currentTarget.style.borderColor=acc.base+'40';e.currentTarget.style.background=acc.bg}}
+        onMouseLeave={e=>{e.currentTarget.style.borderColor=T.border;e.currentTarget.style.background=T.elevated}}>
+        <span style={{fontSize:11,color:'#FCD34D',filter:'drop-shadow(0 0 3px rgba(252,211,77,0.5))'}}>★</span>
+        <TabFavicon url={tab.url}/>
+        <span style={{flex:1,fontSize:12,color:T.t2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{tab.title}</span>
+        <span style={{fontSize:9,color:T.t4}}>↗</span>
+      </a>
+    ))}
+  </div>
+}
+
+/* ── Todos box ───────────────────────────────────────────────── */
+function TodosBox({todos,acc,onAdd,onToggle,onDelete,onReorder}){
+  const[input,setInput]=useState('')
+  const[hov,setHov]=useState(null)
+  const[dragId,setDragId]=useState(null)
+  const[dragOver,setDragOver]=useState(null)
+  const done=todos.filter(t=>t.isDone).length
+  const pct=todos.length?(done/todos.length)*100:0
+
+  function handleKey(e){if(e.key!=='Enter'||!input.trim())return;onAdd(input.trim());setInput('')}
+
+  function handleDragStart(e,id){
+    setDragId(id)
+    e.dataTransfer.effectAllowed='move'
+  }
+  function handleDragOver(e,id){
+    e.preventDefault()
+    e.dataTransfer.dropEffect='move'
+    if(id!==dragId)setDragOver(id)
+  }
+  function handleDrop(e,id){
+    e.preventDefault()
+    if(dragId&&id&&dragId!==id)onReorder(dragId,id)
+    setDragId(null);setDragOver(null)
+  }
+  function handleDragEnd(){setDragId(null);setDragOver(null)}
+
+  return<div style={{display:'flex',flexDirection:'column',height:'100%',gap:12}}>
+    {todos.length>0&&(
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <ProgressRing pct={pct}done={done}total={todos.length}acc={acc}size={52}/>
+        <div style={{flex:1}}>
+          <div style={{fontSize:12,fontWeight:500,color:T.t2,marginBottom:3}}>
+            {done===todos.length&&todos.length>0?'All done ✓':`${todos.length-done} remaining`}
+          </div>
+          <div style={{height:2,borderRadius:99,background:T.elevated,overflow:'hidden'}}>
+            <div style={{height:'100%',borderRadius:99,background:acc.base,
+              width:`${pct}%`,transition:'width 600ms ease-out'}}/>
+          </div>
+        </div>
+      </div>
+    )}
+    {todos.length===0
+      ?<EmptyBox icon="✅"line1="Nothing to do… yet"line2="Add your first todo and press Enter"/>
+      :<ul style={{listStyle:'none',display:'flex',flexDirection:'column',gap:4,flex:1,overflow:'auto'}}>
+        {todos.map(t=>{
+          const upNext=!t.isDone&&t.id===(todos.find(x=>!x.isDone)||{}).id
+          return<li key={t.id}
+            draggable
+            onDragStart={e=>handleDragStart(e,t.id)}
+            onDragOver={e=>handleDragOver(e,t.id)}
+            onDrop={e=>handleDrop(e,t.id)}
+            onDragEnd={handleDragEnd}
+            onMouseEnter={()=>setHov(t.id)}
+            onMouseLeave={()=>setHov(null)}
+            style={{
+              display:'flex',alignItems:'flex-start',gap:7,padding:upNext?'7px 6px':'5px 6px',
+              borderRadius:8,cursor:'default',
+              background:dragOver===t.id?acc.bg:dragId===t.id?T.elevated:upNext?acc.bg:'transparent',
+              border:upNext?`1px solid ${acc.base}30`:'1px solid transparent',
+              borderTop:dragOver===t.id?`2px solid ${acc.base}`:upNext?`1px solid ${acc.base}30`:'2px solid transparent',
+              opacity:dragId===t.id?0.4:1,
+              transition:'background 120ms,opacity 120ms,border-color 120ms',
+            }}>
+            {/* Drag handle */}
+            <div style={{
+              display:'flex',flexDirection:'column',justifyContent:'center',
+              gap:2,padding:'3px 2px',cursor:'grab',flexShrink:0,marginTop:1,
+              opacity:hov===t.id?0.4:0,transition:'opacity 150ms',
+            }}>
+              {[0,1,2].map(i=><div key={i}style={{width:10,height:1.5,background:T.t3,borderRadius:99}}/>)}
+            </div>
+            {/* Checkbox */}
+            <div onClick={()=>onToggle(t.id)}style={{width:16,height:16,borderRadius:5,flexShrink:0,
+              marginTop:2,border:`1.5px solid ${t.isDone?acc.base:T.border}`,
+              background:t.isDone?acc.bg:'transparent',cursor:'pointer',
+              display:'flex',alignItems:'center',justifyContent:'center',
+              transition:'all 180ms',boxShadow:t.isDone?`0 0 6px ${acc.glow}`:'none'}}>
+              {t.isDone&&<span style={{fontSize:9,color:acc.base,fontWeight:800,lineHeight:1}}>✓</span>}
+            </div>
+            <span style={{flex:1,fontSize:13,lineHeight:1.5,
+              color:t.isDone?T.t4:hov===t.id||upNext?T.t1:T.t2,
+              fontWeight:upNext?500:400,
+              textDecoration:t.isDone?'line-through':'none',transition:'all 180ms'}}>
+              {upNext&&<span style={{fontSize:8,fontWeight:800,color:acc.base,
+                textTransform:'uppercase',letterSpacing:'0.1em',display:'block',marginBottom:1}}>Up next</span>}
+              {t.text}
+              {t.link&&<a href={t.link}target="_blank"rel="noreferrer"style={{
+                display:'inline-flex',alignItems:'center',gap:3,marginLeft:6,
+                fontSize:10,color:acc.base,textDecoration:'none',
+                background:acc.bg,border:`1px solid ${acc.base}30`,
+                borderRadius:5,padding:'1px 6px',verticalAlign:'middle'}}>
+                🔗 {(()=>{try{return new URL(t.link).hostname.replace('www.','')}catch{return'link'}})()} ↗</a>}
+            </span>
+            <button onClick={()=>onDelete(t.id)}style={{background:'none',border:'none',cursor:'pointer',
+              fontSize:11,color:T.danger,padding:0,flexShrink:0,
+              opacity:hov===t.id?1:0,transition:'opacity 120ms'}}>✕</button>
+          </li>
+        })}
+      </ul>}
+    <DInput value={input}onChange={e=>setInput(e.target.value)}onKeyDown={handleKey}placeholder="Add a todo…"/>
+  </div>
+}
+
+/* ── Markdown renderer ───────────────────────────────────────── */
+function inlineMd(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,`<strong style="color:${T.t1}">$1</strong>`)
+    .replace(/\*(.*?)\*/g,`<em style="color:${T.t2}">$1</em>`)
+    .replace(/`(.*?)`/g,`<code style="font-family:Geist Mono,monospace;background:${T.elevated};padding:1px 5px;border-radius:3px;font-size:11px">$1</code>`)
+}
+function renderMd(text){
+  return text.split('\n').map(line=>{
+    if(line.startsWith('### '))return`<h3 style="font-size:13px;font-weight:600;color:${T.t1};margin:8px 0 3px">${inlineMd(line.slice(4))}</h3>`
+    if(line.startsWith('## '))return`<h2 style="font-size:15px;font-weight:700;color:${T.t1};margin:10px 0 4px;letter-spacing:-0.02em">${inlineMd(line.slice(3))}</h2>`
+    if(line.startsWith('# '))return`<h1 style="font-size:18px;font-weight:700;color:${T.t1};margin:12px 0 5px;letter-spacing:-0.025em">${inlineMd(line.slice(2))}</h1>`
+    if(line.startsWith('- ')||line.startsWith('* '))return`<div style="display:flex;gap:7px;margin:2px 0;font-size:13px"><span style="color:${T.t3};flex-shrink:0">•</span><span style="color:${T.t2}">${inlineMd(line.slice(2))}</span></div>`
+    if(line==='---')return`<hr style="border:none;border-top:1px solid ${T.border};margin:10px 0"/>`
+    if(line==='')return`<div style="height:7px"></div>`
+    return`<div style="font-size:13px;color:${T.t2};line-height:1.7;margin:1px 0">${inlineMd(line)}</div>`
+  }).join('')
+}
+
+/* ── Scratchpad ──────────────────────────────────────────────── */
+function ScratchpadBox({scratchpad,onSave}){
+  const[val,setVal]=useState(scratchpad?.content||'')
+  const[saved,setSaved]=useState(false)
+  const[preview,setPreview]=useState(false)
+  const timer=useRef(null)
+  useEffect(()=>setVal(scratchpad?.content||''),[scratchpad])
+  function handleChange(e){
+    setVal(e.target.value);clearTimeout(timer.current)
+    timer.current=setTimeout(()=>{onSave(e.target.value);setSaved(true);setTimeout(()=>setSaved(false),1400)},800)
+  }
+  return<div style={{height:'100%',display:'flex',flexDirection:'column',gap:6}}>
+    <div style={{display:'flex',alignItems:'center',flexShrink:0}}>
+      {saved&&<span style={{fontSize:10,color:T.t3,marginRight:'auto',letterSpacing:'0.04em'}}>saved</span>}
+      <button onClick={()=>setPreview(p=>!p)}style={{marginLeft:'auto',fontSize:10,fontWeight:600,
+        padding:'2px 8px',borderRadius:5,cursor:'pointer',transition:'all 150ms',
+        textTransform:'uppercase',letterSpacing:'0.06em',
+        border:`1px solid ${preview?T.borderH:T.border}`,
+        background:preview?T.elevated:'transparent',color:preview?T.t1:T.t3
+      }}>{preview?'Edit':'Preview'}</button>
+    </div>
+    {preview
+      ?<div style={{flex:1,overflow:'auto',lineHeight:1.7}}
+          dangerouslySetInnerHTML={{__html:val?renderMd(val):'<span style="color:#3A3632;font-size:13px">Nothing to preview yet…</span>'}}/>
+      :<div style={{flex:1,position:'relative'}}>
+          {val===''&&<span style={{position:'absolute',top:0,left:0,fontSize:13,color:T.t4,
+            pointerEvents:'none',fontFamily:"'Geist Mono',monospace",lineHeight:1.75}}>
+            Start writing… **bold**, *italic*, `code`, # heading, - list
+          </span>}
+          <textarea value={val}onChange={handleChange}
+            style={{width:'100%',height:'100%',resize:'none',background:'transparent',border:'none',outline:'none',
+              fontSize:13,color:T.t2,lineHeight:1.75,fontFamily:"'Geist Mono','JetBrains Mono',monospace"}}/>
+        </div>
+    }
+  </div>
+}
+
+/* ── Music ─────────────────────────────────────────────────────────── */
+function parseMusicUrl(raw){
+  try{
+    const url=raw.startsWith('http')?raw:`https://${raw}`
+    const u=new URL(url)
+    if(u.hostname.includes('youtube.com')){const v=u.searchParams.get('v');if(v)return{type:'youtube',embed:`https://www.youtube.com/embed/${v}`,url,label:'YouTube'}}
+    if(u.hostname.includes('youtu.be')){const v=u.pathname.slice(1);if(v)return{type:'youtube',embed:`https://www.youtube.com/embed/${v}`,url,label:'YouTube'}}
+    if(u.hostname.includes('spotify.com')){const p=u.pathname.split('/').filter(Boolean);if(p.length>=2)return{type:'spotify',embed:`https://open.spotify.com/embed/${p[0]}/${p[1]}?utm_source=generator&theme=0`,url,label:'Spotify'}}
+  }catch{}
+  return null
+}
+function MusicBox({music,onSetMusic}){
+  const[input,setInput]=useState('')
+  const[err,setErr]=useState(false)
+  function handleKey(e){
+    if(e.key!=='Enter')return
+    const parsed=parseMusicUrl(input.trim())
+    if(parsed){onSetMusic(parsed);setInput('');setErr(false)}else setErr(true)
+  }
+  if(!music)return<div style={{display:'flex',flexDirection:'column',height:'100%',gap:10}}>
+    <EmptyBox icon="🎵"line1="No music linked"line2="Paste a YouTube or Spotify URL below"/>
+    <div>
+      {err&&<p style={{fontSize:10,color:T.danger,marginBottom:4}}>Couldn't parse that URL — try YouTube or Spotify.</p>}
+      <DInput value={input}onChange={e=>{setInput(e.target.value);setErr(false)}}onKeyDown={handleKey}
+        placeholder="youtube.com/watch?v=… or open.spotify.com/…"/>
+    </div>
+  </div>
+  if(music.type==='spotify')return<iframe src={music.embed}
+    allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture"
+    loading="lazy"title="Spotify"style={{width:'100%',height:'100%',border:'none',borderRadius:12}}/>
+  return<iframe src={music.embed}allow="autoplay;encrypted-media"allowFullScreen
+    title={music.label||'Music'}style={{width:'100%',height:'100%',border:'none',borderRadius:8}}/>
+}
+
+/* ── Deadline box ────────────────────────────────────────────── */
+function DeadlineBox({deadline,acc,onSet,onClear}){
+  const[picking,setPicking]=useState(false)
+  const[dateVal,setDateVal]=useState('')
+  const diffMs=deadline?new Date(deadline)-Date.now():null
+  const diffDays=diffMs!=null?Math.ceil(diffMs/864e5):null
+  const overdue=diffMs!=null&&diffMs<0
+  const urgency=diffMs==null?'none':overdue?'over':diffDays<=2?'crit':diffDays<=7?'warn':'good'
+  const uc={over:'#FB923C',crit:'#F47878',warn:'#FCD34D',good:acc.base,none:T.t3}[urgency]
+  const ub={over:'rgba(251,146,60,0.09)',crit:'rgba(244,120,120,0.09)',warn:'rgba(252,211,77,0.09)',good:acc.bg,none:T.elevated}[urgency]
+  const ul={over:`Overdue ${Math.abs(diffDays)}d`,crit:diffDays<=0?'Due today!':diffDays===1?'Due tomorrow':diffDays+'d left',warn:diffDays+'d left',good:diffDays+'d left',none:''}[urgency]
+  const fmt=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  return<div style={{display:'flex',flexDirection:'column',height:'100%',gap:10}}>
+    {!deadline
+      ?<EmptyBox icon="⏱"line1="No deadline"line2="Set a target date to track urgency"/>
+      :<div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8}}>
+          <div style={{fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em'}}>
+            {overdue?'Overdue':'Deadline'}
+          </div>
+          <div style={{fontSize:40,fontWeight:700,fontFamily:T.serif,color:uc,lineHeight:1,
+            letterSpacing:'-0.02em',filter:`drop-shadow(0 0 14px ${uc}55)`}}>
+            {overdue?`-${Math.abs(diffDays)}`:diffDays===0?'Today':diffDays}
+          </div>
+          {diffDays!==0&&<div style={{fontSize:12,color:T.t3}}>{overdue?'days overdue':'days'}</div>}
+          <div style={{fontSize:11,color:T.t4}}>{fmt(deadline)}</div>
+          <div style={{padding:'4px 12px',borderRadius:99,background:ub,
+            border:`1px solid ${uc}40`,fontSize:11,fontWeight:600,color:uc}}>{ul}</div>
+        </div>
+    }
+    {picking
+      ?<div style={{display:'flex',flexDirection:'column',gap:6,marginTop:'auto'}}>
+          <input type="date"value={dateVal}onChange={e=>setDateVal(e.target.value)}
+            min={new Date().toISOString().split('T')[0]}
+            style={{width:'100%',fontSize:12,color:T.t1,padding:'7px 11px',borderRadius:9,
+              border:`1px solid ${T.borderS}`,background:T.input,outline:'none',colorScheme:'dark'}}/>
+          <div style={{display:'flex',gap:6}}>
+            <button onClick={()=>{if(dateVal){onSet(dateVal);setPicking(false)}}}style={{flex:1,fontSize:12,
+              fontWeight:600,padding:'6px 0',borderRadius:8,border:`1px solid ${acc.base}50`,
+              background:acc.bg,color:acc.base,cursor:'pointer'}}>Set</button>
+            <button onClick={()=>{setPicking(false);setDateVal('')}}style={{fontSize:12,padding:'6px 12px',
+              borderRadius:8,border:`1px solid ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer'}}>Cancel</button>
+          </div>
+        </div>
+      :<div style={{display:'flex',gap:6,marginTop:'auto'}}>
+          <button onClick={()=>setPicking(true)}style={{flex:1,fontSize:12,fontWeight:500,padding:'6px 0',
+            borderRadius:8,border:`1px dashed ${T.border}`,background:'transparent',color:T.t3,
+            cursor:'pointer',transition:'all 150ms'}}
+            onMouseEnter={e=>{e.currentTarget.style.borderColor=acc.base+'50';e.currentTarget.style.color=acc.base}}
+            onMouseLeave={e=>{e.currentTarget.style.borderColor=T.border;e.currentTarget.style.color=T.t3}}>
+            {deadline?'Change':'Set deadline'}
+          </button>
+          {deadline&&<button onClick={onClear}style={{fontSize:12,padding:'6px 10px',borderRadius:8,
+            border:`1px solid ${T.border}`,background:'transparent',color:T.t3,cursor:'pointer'}}>Clear</button>}
+        </div>
+    }
+  </div>
+}
+
+/* ── Share modal ─────────────────────────────────────────────── */
+function ShareModal({stash,onClose}){
+  const[copied,setCopied]=useState(false)
+  const[access,setAccess]=useState('View only')
+  const a=ACCENT[stash.color]
+  const link=`https://stash.app/s/${stash.id.slice(0,6)}-${stash.name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'')}`
+  function copy(){try{navigator.clipboard.writeText(link)}catch{}setCopied(true);setTimeout(()=>setCopied(false),2000)}
+  return<div onClick={onClose}style={{position:'fixed',inset:0,zIndex:65,display:'flex',
+    alignItems:'center',justifyContent:'center',padding:20,
+    background:'rgba(0,0,0,0.7)',backdropFilter:'blur(8px)',animation:'fadeIn 150ms ease-out'}}>
+    <div onClick={e=>e.stopPropagation()}style={{width:'100%',maxWidth:420,position:'relative',
+      background:T.modal,border:`1px solid ${T.borderH}`,borderRadius:20,padding:28,
+      boxShadow:T.shadow,animation:'fadeUp 150ms ease-out'}}>
+      <div style={{position:'absolute',top:0,left:0,right:0,height:1,borderRadius:'20px 20px 0 0',
+        background:`linear-gradient(90deg,transparent,${a.base}60,transparent)`}}/>
+      <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:20}}>
+        <span style={{fontSize:18,filter:`drop-shadow(0 0 8px ${a.glow})`}}>{stash.icon}</span>
+        <div style={{flex:1}}>
+          <h2 style={{fontSize:16,fontWeight:600,color:T.t1,letterSpacing:'-0.02em',marginBottom:2}}>Share stash</h2>
+          <p style={{fontSize:12,color:T.t3}}>{stash.name}</p>
+        </div>
+        <button onClick={onClose}style={{background:'none',border:'none',cursor:'pointer',color:T.t3,fontSize:16,padding:4}}>✕</button>
+      </div>
+      <div style={{marginBottom:14}}>
+        <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,
+          textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:8}}>Shareable link</label>
+        <div style={{display:'flex',gap:6}}>
+          <div style={{flex:1,fontSize:11,color:T.t2,padding:'8px 11px',borderRadius:9,
+            background:T.input,border:`1px solid ${T.border}`,fontFamily:"'Geist Mono',monospace",
+            overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{link}</div>
+          <button onClick={copy}style={{fontSize:12,fontWeight:600,padding:'8px 14px',borderRadius:9,
+            border:`1px solid ${copied?a.base+'60':T.border}`,
+            background:copied?a.bg:T.elevated,color:copied?a.base:T.t2,
+            cursor:'pointer',transition:'all 150ms',flexShrink:0}}>
+            {copied?'Copied ✓':'Copy'}
+          </button>
+        </div>
+      </div>
+      <div style={{marginBottom:18}}>
+        <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,
+          textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:8}}>Access</label>
+        <div style={{display:'flex',gap:6}}>
+          {['View only','Can edit'].map(opt=><button key={opt}onClick={()=>setAccess(opt)}style={{
+            flex:1,fontSize:12,fontWeight:500,padding:'7px 0',borderRadius:8,cursor:'pointer',
+            border:`1px solid ${access===opt?a.base+'50':T.border}`,
+            background:access===opt?a.bg:T.elevated,
+            color:access===opt?a.base:T.t3,transition:'all 150ms'}}>{opt}</button>)}
+        </div>
+      </div>
+      <div style={{padding:'12px 14px',borderRadius:10,background:T.elevated,
+        border:`1px solid ${T.border}`,fontSize:11,color:T.t3,lineHeight:1.6}}>
+        Anyone with this link can {access==='View only'?'view a snapshot of':'collaborate on'} this stash.
+        Tabs, todos, and scratchpad are included. People and music are not shared.
+      </div>
+    </div>
+  </div>
+}
+
+/* ── People ──────────────────────────────────────────────────── */
+function PeopleBox({people,acc,onAdd,onRemove}){
+  const[adding,setAdding]=useState(false)
+  const[name,setName]=useState('');const[role,setRole]=useState('')
+  const[hov,setHov]=useState(null)
+  function handleAdd(){
+    if(!name.trim())return
+    const initials=name.trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()
+    onAdd({id:uid(),name:name.trim(),role:role.trim(),avatarInitials:initials,
+      avatarColor:COLORS[Math.floor(Math.random()*COLORS.length)]})
+    setName('');setRole('');setAdding(false)
+  }
+  return<div style={{display:'flex',flexDirection:'column',height:'100%',gap:8}}>
+    {people.length===0&&!adding
+      ?<EmptyBox icon="👥"line1="Solo stash"line2="Add collaborators or contacts for this project"/>
+      :<div style={{display:'flex',flexDirection:'column',gap:6,flex:1,overflow:'auto'}}>
+        {people.map(p=>(
+          <div key={p.id}onMouseEnter={()=>setHov(p.id)}onMouseLeave={()=>setHov(null)}
+            style={{display:'flex',alignItems:'center',gap:10,padding:'6px 8px',borderRadius:9,
+              background:hov===p.id?T.elevated:'transparent',transition:'background 130ms'}}>
+            <AvatarBadge initials={p.avatarInitials}color={p.avatarColor}size={30}/>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:13,fontWeight:500,color:T.t2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.name}</div>
+              {p.role&&<div style={{fontSize:11,color:T.t3,marginTop:1}}>{p.role}</div>}
+            </div>
+            <button onClick={()=>onRemove(p.id)}style={{background:'none',border:'none',cursor:'pointer',
+              fontSize:10,color:T.danger,padding:0,opacity:hov===p.id?1:0,transition:'opacity 120ms'}}>✕</button>
+          </div>
+        ))}
+      </div>}
+    {adding
+      ?<div style={{display:'flex',flexDirection:'column',gap:6,marginTop:'auto'}}>
+          <DInput value={name}onChange={e=>setName(e.target.value)}placeholder="Name"/>
+          <DInput value={role}onChange={e=>setRole(e.target.value)}placeholder="Role (optional)"/>
+          <div style={{display:'flex',gap:6}}>
+            <button onClick={handleAdd}style={{flex:1,fontSize:12,fontWeight:600,padding:'6px 0',borderRadius:8,
+              border:`1px solid ${acc.base}50`,background:acc.bg,color:acc.base,cursor:'pointer'}}>Add</button>
+            <button onClick={()=>{setAdding(false);setName('');setRole('')}}style={{fontSize:12,
+              padding:'6px 12px',borderRadius:8,border:`1px solid ${T.border}`,
+              background:'transparent',color:T.t3,cursor:'pointer'}}>Cancel</button>
+          </div>
+        </div>
+      :<button onClick={()=>setAdding(true)}style={{marginTop:'auto',fontSize:12,fontWeight:500,
+          padding:'6px 0',borderRadius:8,border:`1px dashed ${T.border}`,background:'transparent',
+          color:T.t3,cursor:'pointer',width:'100%',transition:'all 150ms'}}
+          onMouseEnter={e=>{e.currentTarget.style.borderColor=acc.base+'50';e.currentTarget.style.color=acc.base}}
+          onMouseLeave={e=>{e.currentTarget.style.borderColor=T.border;e.currentTarget.style.color=T.t3}}>
+        + Add person
+      </button>}
+  </div>
+}
+
+/* ── Search overlay ──────────────────────────────────────────── */
+function SearchOverlay({stashes,onClose,onSelectStash,onCreateStash,onAddTodo,activeStashName}){
+  const[q,setQ]=useState('');const[sel,setSel]=useState(0)
+  const results=q.trim().length<1?[]:(()=>{
+    const lq=q.toLowerCase();const out=[]
+    stashes.filter(s=>!s.isArchived).forEach(s=>{
+      if(s.name.toLowerCase().includes(lq))out.push({type:'stash',id:s.id,label:s.name,sub:s.description||'',icon:s.icon,color:s.color,stashId:s.id})
+      s.tabs.forEach(t=>{if(t.title.toLowerCase().includes(lq)||t.url.toLowerCase().includes(lq))
+        out.push({type:'tab',id:t.id,label:t.title,sub:t.url,icon:'🔗',color:s.color,stashId:s.id,url:t.url})})
+      s.todos.forEach(t=>{if(t.text.toLowerCase().includes(lq))
+        out.push({type:'todo',id:t.id,label:t.text,sub:s.name,icon:'✅',color:s.color,stashId:s.id})})
+    })
+    return out.slice(0,8)
+  })()
+  const qt=q.trim()
+  const actions=qt&&results.length===0?[
+    {type:'create',id:'act-create',icon:'✦',label:`Create stash "${qt}"`,sub:'New workspace with this name',color:'purple'},
+    {type:'addtodo',id:'act-todo',icon:'✅',label:`Add "${qt}" as a todo`,sub:`in ${activeStashName}`,color:'green'},
+  ]:[]
+  const items=results.length?results:actions
+  useEffect(()=>setSel(0),[q])
+  useEffect(()=>{
+    function onKey(e){
+      if(e.key==='Escape')onClose()
+      if(e.key==='ArrowDown'){e.preventDefault();setSel(s=>Math.min(s+1,items.length-1))}
+      if(e.key==='ArrowUp'){e.preventDefault();setSel(s=>Math.max(s-1,0))}
+      if(e.key==='Enter'&&items[sel]){
+        const r=items[sel]
+        if(r.type==='create')onCreateStash(qt)
+        else if(r.type==='addtodo')onAddTodo(qt)
+        else if(r.type==='tab')window.open(r.url,'_blank')
+        else onSelectStash(r.stashId)
+        onClose()
+      }
+    }
+    window.addEventListener('keydown',onKey)
+    return()=>window.removeEventListener('keydown',onKey)
+  },[items,sel,onClose,onSelectStash,onCreateStash,onAddTodo,qt])
+
+  return<div onClick={onClose}style={{position:'fixed',inset:0,zIndex:70,display:'flex',
+    alignItems:'flex-start',justifyContent:'center',paddingTop:100,
+    background:'rgba(0,0,0,0.7)',backdropFilter:'blur(8px)',animation:'fadeIn 150ms ease-out'}}>
+    <div onClick={e=>e.stopPropagation()}style={{width:'100%',maxWidth:560,background:T.modal,
+      border:`1px solid ${T.borderH}`,borderRadius:16,overflow:'hidden',
+      boxShadow:T.shadow,animation:'fadeUp 150ms ease-out'}}>
+      <div style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',
+        borderBottom:results.length>0||q?`1px solid ${T.border}`:'none'}}>
+        <svg width="15"height="15"viewBox="0 0 16 16"fill="none"stroke={T.t3}strokeWidth="1.8"strokeLinecap="round">
+          <circle cx="7"cy="7"r="5"/><line x1="11"y1="11"x2="14.5"y2="14.5"/>
+        </svg>
+        <input autoFocus value={q}onChange={e=>setQ(e.target.value)}
+          placeholder="Search stashes, tabs, todos…"
+          style={{flex:1,fontSize:14,color:T.t1,background:'transparent',border:'none',outline:'none'}}/>
+        <kbd style={{fontSize:10,color:T.t3,background:T.elevated,border:`1px solid ${T.border}`,
+          borderRadius:5,padding:'2px 6px'}}>ESC</kbd>
+      </div>
+      {results.map((r,i)=>{
+        const a=ACCENT[r.color];const typeLabel={stash:'Stash',tab:'Tab',todo:'Todo'}
+        return<div key={r.id}onClick={()=>{if(r.type==='tab')window.open(r.url,'_blank');else onSelectStash(r.stashId);onClose()}}
+          style={{display:'flex',alignItems:'center',gap:10,padding:'10px 16px',cursor:'pointer',
+            background:i===sel?T.elevated:T.card,borderBottom:`1px solid ${T.border}`,transition:'background 80ms'}}>
+          <span style={{fontSize:13,flexShrink:0}}>{r.icon}</span>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:13,color:i===sel?T.t1:T.t2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.label}</div>
+            {r.sub&&<div style={{fontSize:11,color:T.t4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginTop:1}}>{r.sub}</div>}
+          </div>
+          <span style={{fontSize:10,fontWeight:600,color:a.base,background:a.bg,
+            border:`1px solid ${a.base}30`,borderRadius:5,padding:'2px 7px',flexShrink:0}}>{typeLabel[r.type]}</span>
+        </div>
+      })}
+      {q&&results.length===0&&<>
+        <div style={{padding:'12px 16px 8px',fontSize:11,color:T.t4}}>
+          No results for "<span style={{color:T.t3}}>{q}</span>" — but you can:
+        </div>
+        {actions.map((r,i)=>{
+          const a=ACCENT[r.color]
+          return<div key={r.id}onClick={()=>{r.type==='create'?onCreateStash(qt):onAddTodo(qt);onClose()}}
+            onMouseEnter={()=>setSel(i)}
+            style={{display:'flex',alignItems:'center',gap:10,padding:'10px 16px',cursor:'pointer',
+              background:i===sel?T.elevated:T.card,borderBottom:`1px solid ${T.border}`,transition:'background 80ms'}}>
+            <span style={{fontSize:13,flexShrink:0,color:a.base}}>{r.icon}</span>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:13,color:i===sel?T.t1:T.t2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.label}</div>
+              <div style={{fontSize:11,color:T.t4,marginTop:1}}>{r.sub}</div>
+            </div>
+            <span style={{fontSize:10,fontWeight:600,color:a.base,background:a.bg,
+              border:`1px solid ${a.base}30`,borderRadius:5,padding:'2px 7px',flexShrink:0}}>
+              {r.type==='create'?'New stash':'New todo'}</span>
+            {i===sel&&<kbd style={{fontSize:10,color:T.t3,background:T.elevated,border:`1px solid ${T.border}`,borderRadius:5,padding:'2px 6px',flexShrink:0}}>↵</kbd>}
+          </div>
+        })}
+      </>}
+      {!q&&<div style={{padding:'12px 16px',display:'flex',gap:12}}>
+        {[['⌘K','Search'],['↑↓','Navigate'],['↵','Open'],['ESC','Close']].map(([k,l])=>(
+          <div key={k}style={{display:'flex',alignItems:'center',gap:5}}>
+            <kbd style={{fontSize:10,color:T.t3,background:T.elevated,border:`1px solid ${T.border}`,borderRadius:5,padding:'2px 6px'}}>{k}</kbd>
+            <span style={{fontSize:10,color:T.t4}}>{l}</span>
+          </div>
+        ))}
+      </div>}
+    </div>
+  </div>
+}
+
+/* ── Markdown export ────────────────────────────────────────── */
+function generateMarkdown(stash){
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})
+  const lines=[]
+  lines.push(`# ${stash.icon} ${stash.name}`)
+  if(stash.description)lines.push(`> ${stash.description}`)
+  lines.push(`\n_Exported ${date}_\n`)
+
+  if(stash.deadline){
+    const diff=Math.ceil((new Date(stash.deadline)-Date.now())/864e5)
+    const status=diff<0?`Overdue by ${Math.abs(diff)} days`:diff===0?'Due today':diff===1?'Due tomorrow':`${diff} days left`
+    lines.push(`## ⏱ Deadline`)
+    lines.push(`**${new Date(stash.deadline).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}** — ${status}\n`)
+  }
+
+  const golden=stash.tabs.filter(t=>t.isGolden)
+  if(golden.length){
+    lines.push(`## ★ Golden Links`)
+    golden.forEach(t=>lines.push(`- [${t.title}](${t.url})`))
+    lines.push('')
+  }
+
+  if(stash.tabs.length){
+    lines.push(`## 🔗 Tabs (${stash.tabs.length})`)
+    stash.tabs.forEach(t=>lines.push(`- ${t.isGolden?'★ ':''} [${t.title}](${t.url})`))
+    lines.push('')
+  }
+
+  if(stash.todos.length){
+    const done=stash.todos.filter(t=>t.isDone).length
+    lines.push(`## ✅ Todos (${done}/${stash.todos.length} done)`)
+    stash.todos.forEach(t=>lines.push(`- [${t.isDone?'x':' '}] ${t.text}`))
+    lines.push('')
+  }
+
+  if(stash.scratchpad?.content?.trim()){
+    lines.push(`## 📝 Scratchpad`)
+    lines.push(stash.scratchpad.content.trim())
+    lines.push('')
+  }
+
+  if(stash.people?.length){
+    lines.push(`## 👥 People`)
+    stash.people.forEach(p=>lines.push(`- **${p.name}**${p.role?` — ${p.role}`:''}`))
+    lines.push('')
+  }
+
+  return lines.join('\n')
+}
+
+/* ── Settings panel ──────────────────────────────────────────── */
+function SettingsPanel({stash,onClose,onUpdate,onArchive,onDelete}){
+  const[name,setName]=useState(stash.name)
+  const[desc,setDesc]=useState(stash.description||'')
+  const[color,setColor]=useState(stash.color)
+  const[icon,setIcon]=useState(stash.icon)
+  const[confirmDel,setConfirmDel]=useState(false)
+  const[exportCopied,setExportCopied]=useState(false)
+  const a=ACCENT[color]
+  function handleSave(){onUpdate({...stash,name:name.trim()||stash.name,description:desc.trim(),color,icon});onClose()}
+  function handleCopyMd(){
+    const md=generateMarkdown(stash)
+    try{navigator.clipboard.writeText(md)}catch{}
+    setExportCopied(true);setTimeout(()=>setExportCopied(false),2000)
+  }
+  function handleDownloadMd(){
+    const md=generateMarkdown(stash)
+    const blob=new Blob([md],{type:'text/markdown'})
+    const url=URL.createObjectURL(blob)
+    const a=document.createElement('a')
+    a.href=url;a.download=`${stash.name.toLowerCase().replace(/\s+/g,'-')}.md`
+    a.click();URL.revokeObjectURL(url)
+  }
+  return<div style={{position:'fixed',inset:0,zIndex:60,display:'flex',justifyContent:'flex-end'}}onClick={onClose}>
+    <div onClick={e=>e.stopPropagation()}style={{width:320,height:'100%',background:T.panel,
+      borderLeft:`1px solid ${T.borderH}`,display:'flex',flexDirection:'column',
+      boxShadow:'-32px 0 64px rgba(0,0,0,0.4)',animation:'slideInR 200ms ease-out'}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,padding:'14px 20px',
+        borderBottom:`1px solid ${T.border}`,flexShrink:0}}>
+        <span style={{flex:1,fontSize:13,fontWeight:600,color:T.t1}}>Stash settings</span>
+        <button onClick={onClose}style={{background:'none',border:'none',cursor:'pointer',fontSize:16,color:T.t3,padding:4,lineHeight:1}}>✕</button>
+      </div>
+      <div style={{flex:1,overflow:'auto',padding:20,display:'flex',flexDirection:'column',gap:18}}>
+        {[['Name',name,setName,'e.g. Frontend Redesign'],['Description',desc,setDesc,'Optional context']].map(([lbl,val,set,ph])=>(
+          <div key={lbl}>
+            <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,
+              textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{lbl}</label>
+            <input value={val}onChange={e=>set(e.target.value)}placeholder={ph}
+              style={{width:'100%',fontSize:13,color:T.t1,padding:'8px 11px',borderRadius:9,
+                border:`1px solid ${T.border}`,background:T.input,outline:'none',transition:'border-color 150ms'}}
+              onFocus={e=>e.target.style.borderColor=T.borderS}
+              onBlur={e=>e.target.style.borderColor=T.border}/>
+          </div>
+        ))}
+        <div>
+          <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,
+            textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Color — {a.name}</label>
+          <div style={{display:'flex',gap:8}}>
+            {COLORS.map(c=>{const ac=ACCENT[c];return<button key={c}onClick={()=>setColor(c)}style={{
+              width:24,height:24,borderRadius:'50%',border:'none',cursor:'pointer',background:ac.base,
+              opacity:c===color?1:0.3,flexShrink:0,
+              boxShadow:c===color?`0 0 0 2px ${T.panel},0 0 0 3.5px ${ac.base},0 0 12px ${ac.glow}`:'none',
+              transition:'all 150ms'}}/>})}
+          </div>
+        </div>
+        <div>
+          <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,
+            textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Icon</label>
+          <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+            {ICONS.map(em=><button key={em}onClick={()=>setIcon(em)}style={{
+              padding:'5px 8px',borderRadius:8,fontSize:16,cursor:'pointer',
+              border:`1px solid ${em===icon?a.base+'50':T.border}`,
+              background:em===icon?a.bg:T.elevated,transition:'all 150ms'}}>{em}</button>)}
+          </div>
+        </div>
+        <div style={{borderTop:`1px solid ${T.border}`}}/>
+        {/* Export */}
+        <div>
+          <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,
+            textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Export</label>
+          <div style={{display:'flex',gap:6}}>
+            <button onClick={handleCopyMd}style={{
+              flex:1,padding:'8px',borderRadius:9,fontSize:12,fontWeight:600,cursor:'pointer',
+              border:`1px solid ${exportCopied?ACCENT.teal.base+'50':T.border}`,
+              background:exportCopied?ACCENT.teal.bg:T.elevated,
+              color:exportCopied?ACCENT.teal.base:T.t2,transition:'all 150ms'}}>
+              {exportCopied?'Copied ✓':'Copy Markdown'}
+            </button>
+            <button onClick={handleDownloadMd}style={{
+              flex:1,padding:'8px',borderRadius:9,fontSize:12,fontWeight:600,cursor:'pointer',
+              border:`1px solid ${T.border}`,background:T.elevated,color:T.t2,transition:'all 150ms'}}
+              onMouseEnter={e=>e.currentTarget.style.borderColor=T.borderH}
+              onMouseLeave={e=>e.currentTarget.style.borderColor=T.border}>
+              Download .md
+            </button>
+          </div>
+        </div>
+        <div style={{borderTop:`1px solid ${T.border}`}}/>
+        <button onClick={()=>{onArchive(stash.id);onClose()}}style={{width:'100%',padding:'9px',borderRadius:9,
+          fontSize:13,fontWeight:500,cursor:'pointer',border:`1px solid rgba(252,211,77,0.2)`,
+          background:'rgba(252,211,77,0.07)',color:'#FCD34D',transition:'all 150ms'}}
+          onMouseEnter={e=>e.currentTarget.style.background='rgba(252,211,77,0.13)'}
+          onMouseLeave={e=>e.currentTarget.style.background='rgba(252,211,77,0.07)'}>Archive stash</button>
+        {!confirmDel
+          ?<button onClick={()=>setConfirmDel(true)}style={{width:'100%',padding:'9px',borderRadius:9,
+              fontSize:13,fontWeight:500,cursor:'pointer',border:`1px solid rgba(251,146,60,0.2)`,
+              background:'transparent',color:T.danger,transition:'all 150ms'}}>Delete stash</button>
+          :<div style={{padding:12,borderRadius:10,background:'rgba(251,146,60,0.07)',border:`1px solid rgba(251,146,60,0.2)`}}>
+              <p style={{fontSize:12,color:T.danger,marginBottom:10}}>Permanently deletes all data. Cannot be undone.</p>
+              <div style={{display:'flex',gap:8}}>
+                <button onClick={()=>{onDelete(stash.id);onClose()}}style={{flex:1,padding:'7px',borderRadius:8,
+                  fontSize:12,fontWeight:600,cursor:'pointer',border:'1px solid rgba(251,146,60,0.4)',
+                  background:'rgba(251,146,60,0.13)',color:T.danger}}>Delete forever</button>
+                <button onClick={()=>setConfirmDel(false)}style={{padding:'7px 12px',borderRadius:8,
+                  fontSize:12,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.t3}}>Cancel</button>
+              </div>
+            </div>}
+      </div>
+      <div style={{padding:20,borderTop:`1px solid ${T.border}`,flexShrink:0}}>
+        <button onClick={handleSave}style={{width:'100%',padding:'9px',borderRadius:9,fontSize:13,
+          fontWeight:600,cursor:'pointer',border:`1px solid ${a.base}50`,background:a.bg,color:a.base,
+          transition:'all 150ms'}}>Save changes</button>
+      </div>
+    </div>
+  </div>
+}
+
+/* ── New stash modal ─────────────────────────────────────────── */
+function NewStashModal({isOpen,onClose,onCreate}){
+  const[name,setName]=useState('');const[desc,setDesc]=useState('')
+  const[color,setColor]=useState('blue');const[icon,setIcon]=useState('💻')
+  if(!isOpen)return null
+  const a=ACCENT[color]
+  function handleSubmit(e){e.preventDefault();if(!name.trim())return
+    onCreate({name:name.trim(),description:desc.trim(),color,icon})
+    setName('');setDesc('');setColor('blue');setIcon('💻');onClose()}
+  const fs={width:'100%',fontSize:13,color:T.t1,padding:'8px 12px',border:`1px solid ${T.border}`,
+    borderRadius:9,background:T.input,outline:'none',marginBottom:16,transition:'border-color 150ms'}
+  return<div onClick={onClose}style={{position:'fixed',inset:0,zIndex:60,display:'flex',
+    alignItems:'center',justifyContent:'center',padding:20,background:'rgba(0,0,0,0.7)',backdropFilter:'blur(8px)'}}>
+    <form onSubmit={handleSubmit}onClick={e=>e.stopPropagation()}style={{position:'relative',
+      background:T.modal,border:`1px solid ${T.borderH}`,borderRadius:20,padding:28,
+      width:'100%',maxWidth:420,boxShadow:T.shadow,animation:'fadeUp 200ms ease-out'}}>
+      <div style={{position:'absolute',top:0,left:0,right:0,height:1,borderRadius:'20px 20px 0 0',
+        background:`linear-gradient(90deg,transparent,${a.base}60,transparent)`,transition:'background 300ms'}}/>
+      <h2 style={{fontFamily:T.serif,fontStyle:'italic',fontWeight:300,fontSize:26,color:T.t1,
+        letterSpacing:'-0.02em',marginBottom:22}}>New stash</h2>
+      <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:5}}>Name</label>
+      <input autoFocus value={name}onChange={e=>setName(e.target.value)}placeholder="e.g. Frontend Redesign"style={fs}
+        onFocus={e=>e.target.style.borderColor=T.borderS}onBlur={e=>e.target.style.borderColor=T.border}/>
+      <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:5}}>
+        Description <span style={{fontWeight:400,textTransform:'none',letterSpacing:'normal',color:T.t4}}>— optional</span>
+      </label>
+      <input value={desc}onChange={e=>setDesc(e.target.value)}placeholder="Short context"style={fs}
+        onFocus={e=>e.target.style.borderColor=T.borderS}onBlur={e=>e.target.style.borderColor=T.border}/>
+      <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Color</label>
+      <div style={{display:'flex',gap:8,marginBottom:18}}>
+        {COLORS.map(c=>{const ac=ACCENT[c];return<button key={c}type="button"onClick={()=>setColor(c)}style={{
+          width:26,height:26,borderRadius:'50%',border:'none',cursor:'pointer',background:ac.base,flexShrink:0,
+          opacity:c===color?1:0.3,boxShadow:c===color?`0 0 0 2px ${T.modal},0 0 0 3.5px ${ac.base},0 0 14px ${ac.glow}`:'none',
+          transition:'all 150ms'}}/>})}
+      </div>
+      <label style={{display:'block',fontSize:10,fontWeight:700,color:T.t3,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Icon</label>
+      <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:26}}>
+        {ICONS.map(em=><button key={em}type="button"onClick={()=>setIcon(em)}style={{
+          padding:'5px 8px',borderRadius:9,fontSize:16,cursor:'pointer',
+          border:`1px solid ${em===icon?a.base+'50':T.border}`,
+          background:em===icon?a.bg:T.elevated,transition:'all 150ms'}}>{em}</button>)}
+      </div>
+      <div style={{display:'flex',justifyContent:'flex-end',gap:8}}>
+        <button type="button"onClick={onClose}style={{fontSize:13,fontWeight:500,padding:'8px 16px',borderRadius:9,
+          border:`1px solid ${T.border}`,cursor:'pointer',background:'transparent',color:T.t2,transition:'all 150ms'}}
+          onMouseEnter={e=>e.currentTarget.style.background=T.elevated}
+          onMouseLeave={e=>e.currentTarget.style.background='transparent'}>Cancel</button>
+        <button type="submit"disabled={!name.trim()}style={{fontSize:13,fontWeight:600,padding:'8px 20px',borderRadius:9,
+          border:`1px solid ${name.trim()?a.base+'50':T.border}`,cursor:name.trim()?'pointer':'not-allowed',
+          background:name.trim()?a.bg:T.elevated,color:name.trim()?a.base:T.t3,
+          opacity:name.trim()?1:0.45,transition:'all 150ms'}}>Create stash →</button>
+      </div>
+    </form>
+  </div>
+}
+
+/* ── Login screen ────────────────────────────────────────────── */
+function LoginScreen({onLogin,onNewUser}){
+  const providers=[
+    {name:'Google',icon:<svg width="17"height="17"viewBox="0 0 18 18">
+      <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"fill="#4285F4"/>
+      <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"fill="#34A853"/>
+      <path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"fill="#FBBC05"/>
+      <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"fill="#EA4335"/>
+    </svg>},
+    {name:'Apple',icon:<svg width="16"height="16"viewBox="0 0 16 16"fill="currentColor">
+      <path d="M13.3 5.5c-.08.06-1.46.84-1.46 2.57 0 2 1.76 2.71 1.81 2.73-.01.04-.28.97-.93 1.92-.58.83-1.18 1.66-2.1 1.66s-1.16-.53-2.22-.53c-1.03 0-1.4.55-2.24.55s-1.42-.77-2.1-1.72C3.28 11.55 2.6 9.79 2.6 8.12c0-2.68 1.74-4.1 3.46-4.1.91 0 1.67.6 2.24.6.54 0 1.39-.63 2.42-.63.39 0 1.79.03 2.58 1.51zM9.6 2.62c.42-.5.72-1.2.72-1.9 0-.1-.01-.2-.03-.27-.68.03-1.5.45-1.99 1.02-.39.44-.75 1.14-.75 1.84 0 .11.02.21.03.25.04.01.11.02.18.02.61 0 1.38-.41 1.84-.96z"/>
+    </svg>},
+    {name:'GitHub',icon:<svg width="16"height="16"viewBox="0 0 16 16"fill="currentColor">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/>
+    </svg>},
+  ]
+  return<div style={{height:'100vh',display:'flex',flexDirection:'column',alignItems:'center',
+    justifyContent:'center',background:T.app,position:'relative',overflow:'hidden'}}>
+    {/* Animated aurora orbs */}
+    <div className="login-orb"style={{width:420,height:420,top:'-12%',left:'14%',
+      background:'rgba(56,189,248,0.13)',animation:'orbA 26s ease-in-out infinite, breathe 9s ease-in-out infinite'}}/>
+    <div className="login-orb"style={{width:380,height:380,bottom:'-8%',right:'10%',
+      background:'rgba(192,132,252,0.13)',animation:'orbB 31s ease-in-out infinite, breathe 11s ease-in-out infinite 2s'}}/>
+    <div className="login-orb"style={{width:300,height:300,top:'35%',right:'28%',
+      background:'rgba(45,212,191,0.09)',animation:'orbC 24s ease-in-out infinite, breathe 13s ease-in-out infinite 4s'}}/>
+    <div className="login-orb"style={{width:260,height:260,bottom:'22%',left:'6%',
+      background:'rgba(251,146,60,0.07)',animation:'orbB 36s ease-in-out infinite reverse, breathe 10s ease-in-out infinite 1s'}}/>
+    {/* Watermark */}
+    <div style={{position:'absolute',bottom:-60,right:40,fontFamily:T.serif,fontStyle:'italic',
+      fontWeight:300,fontSize:'22vw',lineHeight:1,color:T.t1,opacity:0.025,
+      pointerEvents:'none',userSelect:'none',letterSpacing:'-0.03em'}}>Stash</div>
+    {/* Content */}
+    <div style={{position:'relative',zIndex:1,display:'flex',flexDirection:'column',
+      alignItems:'center',animation:'fadeUp 400ms ease-out'}}>
+      <span style={{fontFamily:T.serif,fontStyle:'italic',fontWeight:300,
+        fontSize:'clamp(56px,8vw,96px)',color:T.t1,letterSpacing:'-0.03em',lineHeight:1,marginBottom:16}}>Stash</span>
+      <p style={{fontSize:15,color:T.t3,letterSpacing:'0.01em',marginBottom:44}}>
+        Your work, exactly where you left it.
+      </p>
+      <div style={{display:'flex',flexDirection:'column',gap:9,width:280}}>
+        {providers.map(p=><AuthBtn key={p.name}icon={p.icon}label={`Continue with ${p.name}`}onClick={onLogin}/>)}
+      </div>
+      <button onClick={onNewUser}style={{marginTop:26,background:'none',border:'none',cursor:'pointer',
+        fontSize:12,color:T.t3,textDecoration:'none',transition:'color 150ms',fontFamily:'inherit'}}
+        onMouseEnter={e=>e.currentTarget.style.color=T.t1}
+        onMouseLeave={e=>e.currentTarget.style.color=T.t3}>
+        First time here? <span style={{color:'#C084FC'}}>Set up your first stash →</span>
+      </button>
+      <p style={{fontSize:11,color:T.t4,marginTop:14}}>No credit card required · Free to start</p>
+    </div>
+  </div>
+}
+function AuthBtn({icon,label,onClick}){
+  const[h,hp]=useHover()
+  return<button onClick={onClick}{...hp}style={{display:'flex',alignItems:'center',justifyContent:'center',
+    gap:11,padding:'11px 0',width:'100%',borderRadius:11,
+    border:`1px solid ${h?T.borderS:T.borderH}`,
+    background:h?T.elevated:T.card,cursor:'pointer',fontSize:13,fontWeight:500,color:T.t1,
+    transition:'all 200ms',boxShadow:h?'0 8px 24px rgba(0,0,0,0.3)':'none'}}>
+    {icon}{label}
+  </button>
+}
+
+/* ── Profile screen ──────────────────────────────────────────── */
+function ProfileScreen({stashes,onBack,onSignOut}){
+  const active=stashes.filter(s=>!s.isArchived)
+  const totalTabs=stashes.flatMap(s=>s.tabs||[]).length
+  const totalDone=stashes.flatMap(s=>s.todos||[]).filter(t=>t.isDone).length
+  const totalGolden=stashes.flatMap(s=>(s.tabs||[]).filter(t=>t.isGolden)).length
+  const shortcuts=[
+    ['⌘K','Open search'],['↑↓','Navigate results'],['↵','Open result'],
+    ['ESC','Close overlays'],
+  ]
+  return<div style={{height:'100vh',display:'flex',flexDirection:'column',background:T.app,overflow:'hidden'}}>
+    {/* Nav */}
+    <div style={{height:48,background:T.nav,borderBottom:`1px solid ${T.border}`,
+      display:'flex',alignItems:'center',padding:'0 20px',gap:10,flexShrink:0}}>
+      <button onClick={onBack}style={{display:'flex',alignItems:'center',gap:6,background:'none',
+        border:'none',cursor:'pointer',color:T.t3,fontSize:13,fontWeight:500,transition:'color 150ms'}}
+        onMouseEnter={e=>e.currentTarget.style.color=T.t1}
+        onMouseLeave={e=>e.currentTarget.style.color=T.t3}>
+        <span style={{fontSize:16,lineHeight:1}}>←</span> Dashboard
+      </button>
+      <span style={{flex:1}}/>
+      <span style={{fontFamily:T.serif,fontStyle:'italic',fontWeight:500,fontSize:18,color:T.t1,
+        letterSpacing:'-0.01em',userSelect:'none'}}>Stash</span>
+    </div>
+
+    <div style={{flex:1,overflow:'auto',padding:'48px 24px',display:'flex',justifyContent:'center'}}>
+      <div style={{width:'100%',maxWidth:580,animation:'fadeUp 300ms ease-out'}}>
+        {/* Profile hero */}
+        <div style={{display:'flex',alignItems:'center',gap:20,marginBottom:40}}>
+          <div style={{width:72,height:72,borderRadius:'50%',flexShrink:0,
+            background:'linear-gradient(135deg,#38BDF8 0%,#C084FC 100%)',
+            display:'flex',alignItems:'center',justifyContent:'center',
+            fontSize:22,fontWeight:700,color:'#0A0908',userSelect:'none',
+            boxShadow:'0 0 32px rgba(192,132,252,0.25)'}}>AK</div>
+          <div>
+            <h2 style={{fontSize:22,fontWeight:600,color:T.t1,letterSpacing:'-0.025em',marginBottom:3}}>Alex Kim</h2>
+            <p style={{fontSize:13,color:T.t3,marginBottom:2}}>alex@example.com</p>
+            <p style={{fontSize:11,color:T.t4}}>Member since January 2024</p>
+          </div>
+          <button style={{marginLeft:'auto',fontSize:12,fontWeight:500,padding:'7px 16px',borderRadius:9,
+            border:`1px solid ${T.border}`,background:'transparent',color:T.t2,cursor:'pointer',transition:'all 150ms'}}
+            onMouseEnter={e=>e.currentTarget.style.borderColor=T.borderH}
+            onMouseLeave={e=>e.currentTarget.style.borderColor=T.border}>
+            Edit profile
+          </button>
+        </div>
+
+        {/* Stats */}
+        <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:10,marginBottom:32}}>
+          {[
+            {value:active.length,label:'Active stashes',color:'blue'},
+            {value:totalTabs,label:'Tabs saved',color:'teal'},
+            {value:totalDone,label:'Todos completed',color:'green'},
+            {value:totalGolden,label:'Golden links',color:'amber'},
+          ].map(({value,label,color})=>{
+            const a=ACCENT[color]
+            return<div key={label}style={{background:T.card,border:`1px solid ${T.border}`,
+              borderRadius:14,padding:'16px 18px',transition:'border-color 200ms'}}
+              onMouseEnter={e=>e.currentTarget.style.borderColor=T.borderH}
+              onMouseLeave={e=>e.currentTarget.style.borderColor=T.border}>
+              <div style={{fontSize:28,fontWeight:700,color:a.base,fontFamily:T.serif,
+                letterSpacing:'-0.03em',lineHeight:1,marginBottom:6,
+                filter:`drop-shadow(0 0 8px ${a.glow})`}}>{value}</div>
+              <div style={{fontSize:11,color:T.t3,textTransform:'uppercase',letterSpacing:'0.06em'}}>{label}</div>
+            </div>
+          })}
+        </div>
+
+        {/* Keyboard shortcuts */}
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,
+          padding:'18px 20px',marginBottom:16}}>
+          <h3 style={{fontSize:11,fontWeight:700,color:T.t3,textTransform:'uppercase',
+            letterSpacing:'0.1em',marginBottom:14}}>Keyboard shortcuts</h3>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {shortcuts.map(([k,l])=>(
+              <div key={k}style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                <span style={{fontSize:13,color:T.t2}}>{l}</span>
+                <kbd style={{fontSize:11,color:T.t2,background:T.elevated,border:`1px solid ${T.border}`,
+                  borderRadius:6,padding:'3px 10px'}}>{k}</kbd>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Stash list summary */}
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,
+          padding:'18px 20px',marginBottom:32}}>
+          <h3 style={{fontSize:11,fontWeight:700,color:T.t3,textTransform:'uppercase',
+            letterSpacing:'0.1em',marginBottom:14}}>Your stashes</h3>
+          <div style={{display:'flex',flexDirection:'column',gap:8}}>
+            {stashes.map(s=>{
+              const a=ACCENT[s.color]
+              return<div key={s.id}style={{display:'flex',alignItems:'center',gap:10}}>
+                <span style={{width:7,height:7,borderRadius:'50%',background:a.base,
+                  boxShadow:!s.isArchived?`0 0 6px ${a.glow}`:'none',flexShrink:0}}/>
+                <span style={{fontSize:13,color:s.isArchived?T.t4:T.t2,flex:1}}>{s.name}</span>
+                <span style={{fontSize:11,color:T.t4}}>{s.tabs?.length||0} tabs</span>
+                {s.isArchived&&<span style={{fontSize:10,color:T.t4,background:T.elevated,
+                  border:`1px solid ${T.border}`,borderRadius:4,padding:'1px 6px'}}>archived</span>}
+              </div>
+            })}
+          </div>
+        </div>
+
+        {/* Sign out */}
+        <button onClick={onSignOut}style={{width:'100%',padding:'11px',borderRadius:12,
+          fontSize:13,fontWeight:500,cursor:'pointer',
+          border:`1px solid rgba(251,146,60,0.2)`,background:'transparent',
+          color:T.danger,transition:'all 150ms'}}
+          onMouseEnter={e=>e.currentTarget.style.background='rgba(251,146,60,0.07)'}
+          onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+          Sign out
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+/* ── Archive screen ──────────────────────────────────────────── */
+function ArchiveScreen({stashes,onBack,onRestore}){
+  const archived=stashes.filter(s=>s.isArchived)
+  return<div style={{height:'100vh',display:'flex',flexDirection:'column',background:T.app}}>
+    <div style={{height:48,background:T.nav,borderBottom:`1px solid ${T.border}`,
+      display:'flex',alignItems:'center',padding:'0 20px',gap:10,flexShrink:0}}>
+      <button onClick={onBack}style={{display:'flex',alignItems:'center',gap:6,background:'none',
+        border:'none',cursor:'pointer',color:T.t3,fontSize:13,fontWeight:500,transition:'color 150ms'}}
+        onMouseEnter={e=>e.currentTarget.style.color=T.t1}
+        onMouseLeave={e=>e.currentTarget.style.color=T.t3}>
+        <span style={{fontSize:16,lineHeight:1}}>←</span> Back
+      </button>
+      <span style={{flex:1,textAlign:'center',fontSize:13,fontWeight:600,color:T.t1}}>Archive</span>
+      <span style={{fontSize:12,color:T.t3}}>{archived.length} stash{archived.length!==1?'es':''}</span>
+    </div>
+    <div style={{flex:1,overflow:'auto',padding:32,maxWidth:700,margin:'0 auto',width:'100%'}}>
+      {archived.length===0
+        ?<div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+            height:'60vh',gap:12,opacity:0.4}}>
+            <span style={{fontSize:40}}>📦</span>
+            <p style={{fontSize:14,color:T.t2}}>Nothing archived yet</p>
+          </div>
+        :<div style={{display:'flex',flexDirection:'column',gap:12}}>
+          {archived.map(s=>{
+            const a=ACCENT[s.color]
+            const archDays=s.archivedAt?Math.floor((NOW-new Date(s.archivedAt).getTime())/864e5):null
+            return<div key={s.id}style={{display:'flex',alignItems:'center',gap:14,padding:'16px 20px',
+              background:T.card,border:`1px solid ${T.border}`,borderRadius:14,transition:'border-color 200ms'}}
+              onMouseEnter={e=>e.currentTarget.style.borderColor=T.borderH}
+              onMouseLeave={e=>e.currentTarget.style.borderColor=T.border}>
+              <span style={{fontSize:24,filter:`drop-shadow(0 0 8px ${a.glow})`}}>{s.icon}</span>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:3}}>
+                  <span style={{fontSize:14,fontWeight:600,color:T.t1}}>{s.name}</span>
+                  <span style={{fontSize:10,fontWeight:600,padding:'2px 7px',borderRadius:99,
+                    background:a.bg,color:a.base,border:`1px solid ${a.base}30`}}>{a.name}</span>
+                </div>
+                {s.description&&<p style={{fontSize:12,color:T.t3,marginBottom:4}}>{s.description}</p>}
+                <div style={{display:'flex',gap:12}}>
+                  <span style={{fontSize:11,color:T.t4}}>{s.tabs?.length||0} tabs</span>
+                  <span style={{fontSize:11,color:T.t4}}>{s.todos?.length||0} todos</span>
+                  {archDays!==null&&<span style={{fontSize:11,color:T.t4}}>Archived {archDays} day{archDays!==1?'s':''} ago</span>}
+                </div>
+              </div>
+              <button onClick={()=>onRestore(s.id)}style={{fontSize:12,fontWeight:600,padding:'7px 16px',
+                borderRadius:9,cursor:'pointer',border:`1px solid ${a.base}50`,
+                background:a.bg,color:a.base,transition:'all 150ms',flexShrink:0}}>Restore →</button>
+            </div>
+          })}
+        </div>}
+    </div>
+  </div>
+}
+
+/* ── Dashboard ───────────────────────────────────────────────── */
+function Dashboard({stashes,activeId,setActiveId,setStashes,onOpenArchive,onOpenProfile,addToast,theme,onToggleTheme}){
+  const[modal,setModal]=useState(false)
+  const[settings,setSettings]=useState(false)
+  const[search,setSearch]=useState(false)
+  const[share,setShare]=useState(false)
+  const[parking,setParking]=useState(false)
+  const[deadlinePicking,setDeadlinePicking]=useState(false)
+  const[warnDismissed,setWarnDismissed]=useState({})
+  const[resumeDismissed,setResumeDismissed]=useState({})
+
+  const active=stashes.find(s=>s.id===activeId)||stashes.filter(s=>!s.isArchived)[0]
+  const acc=active?ACCENT[active.color]:ACCENT.blue
+
+  const upd=(id,fn)=>setStashes(p=>p.map(s=>s.id===id?fn(s):s))
+  const addTab=(u,t)=>upd(activeId,s=>({...s,tabs:[...s.tabs,{id:uid(),url:u,title:t,isGolden:false,addedFrom:'manual'}]}))
+  const removeTab=id=>upd(activeId,s=>({...s,tabs:s.tabs.filter(t=>t.id!==id)}))
+  const toggleGolden=id=>upd(activeId,s=>({...s,tabs:s.tabs.map(t=>t.id===id?{...t,isGolden:!t.isGolden}:t)}))
+  const addTodo=text=>{
+    const m=text.match(/https?:\/\/\S+/)
+    const link=m?m[0]:null
+    const clean=link?(text.replace(link,'').trim().replace(/\s+/g,' ')||link.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]):text
+    upd(activeId,s=>({...s,todos:[...s.todos,{id:uid(),text:clean,link,isDone:false,order:s.todos.length}]}))
+  }
+  const toggleTodo=id=>upd(activeId,s=>({...s,todos:s.todos.map(t=>t.id===id?{...t,isDone:!t.isDone}:t)}))
+  const deleteTodo=id=>upd(activeId,s=>({...s,todos:s.todos.filter(t=>t.id!==id)}))
+  const reorderTodos=(fromId,toId)=>upd(activeId,s=>{
+    const arr=[...s.todos]
+    const fi=arr.findIndex(t=>t.id===fromId)
+    const ti=arr.findIndex(t=>t.id===toId)
+    if(fi<0||ti<0)return s
+    const[moved]=arr.splice(fi,1)
+    arr.splice(ti,0,moved)
+    return{...s,todos:arr}
+  })
+  const addTabFn=(u,t)=>{addTab(u,t);addToast(`Tab "${t}" added`,'success',2500)}
+  const toggleTodoFn=id=>{
+    toggleTodo(id)
+    const stash=stashes.find(s=>s.id===activeId)
+    if(!stash)return
+    const updated=stash.todos.map(t=>t.id===id?{...t,isDone:!t.isDone}:t)
+    const doneCount=updated.filter(t=>t.isDone).length
+    if(doneCount===updated.length&&updated.length>0)addToast('All todos complete! 🎉','success',4000)
+  }
+
+  // Deadline toast — fires once per stash per session
+  const toastedRef=useRef({})
+  useEffect(()=>{
+    if(!active||!active.deadline||toastedRef.current[activeId])return
+    const diff=Math.ceil((new Date(active.deadline)-Date.now())/864e5)
+    if(diff<=2&&diff>=0){addToast(`Deadline for "${active.name}" is ${diff===0?'today!':diff===1?'tomorrow!':diff+' days away'}`, diff===0?'error':'warning',6000);toastedRef.current[activeId]=true}
+    if(diff<0){addToast(`"${active.name}" deadline passed ${Math.abs(diff)}d ago`,'error',5000);toastedRef.current[activeId]=true}
+  },[activeId,active?.deadline])
+  const saveScratch=c=>upd(activeId,s=>({...s,scratchpad:{...s.scratchpad,content:c}}))
+  const openTab=id=>upd(activeId,s=>({...s,tabs:s.tabs.map(t=>t.id===id?{...t,openedAt:new Date().toISOString()}:t)}))
+  const sweepStale=()=>{
+    const STALE_MS=14*864e5
+    const stash=stashes.find(s=>s.id===activeId);if(!stash)return
+    const prevTabs=stash.tabs
+    const stale=stash.tabs.filter(t=>!t.isGolden&&(NOW-new Date(t.openedAt||NOW).getTime())>STALE_MS)
+    upd(activeId,s=>({...s,tabs:s.tabs.filter(t=>!stale.some(x=>x.id===t.id))}))
+    addToast(`Swept ${stale.length} stale tab${stale.length>1?'s':''} 🧹`,'success',6000,
+      {label:'Undo',onClick:()=>upd(activeId,s=>({...s,tabs:prevTabs}))})
+  }
+  const parkSession=note=>{
+    const stash=stashes.find(s=>s.id===activeId);if(!stash)return
+    const OPEN_MS=2*864e5
+    const open=stash.tabs.filter(t=>t.openedAt&&(NOW-new Date(t.openedAt).getTime())<=OPEN_MS)
+    const snapshot=(open.length?open:stash.tabs.filter(t=>t.isGolden)).map(t=>t.id)
+    upd(activeId,s=>({...s,parkedNote:note||null,parkedAt:new Date().toISOString(),parkedTabIds:snapshot}))
+    setParking(false)
+    setResumeDismissed(p=>({...p,[activeId]:false}))
+    addToast(snapshot.length
+      ?`Session parked 📌 — snapshotted ${snapshot.length} open tab${snapshot.length>1?'s':''} for your return`
+      :'Session parked 📌 — your note will greet you next time','success',3500)
+  }
+  const resumeSession=()=>{
+    const stash=stashes.find(s=>s.id===activeId);if(!stash)return
+    const parked=(stash.parkedTabIds||[]).map(id=>stash.tabs.find(t=>t.id===id)).filter(Boolean)
+    const golden=stash.tabs.filter(t=>t.isGolden)
+    const toOpen=parked.length?parked:golden.length>0?golden:stash.tabs.slice(0,3)
+    toOpen.forEach(t=>window.open(t.url,'_blank'))
+    upd(activeId,s=>({...s,parkedNote:null,parkedTabIds:null,tabs:s.tabs.map(t=>toOpen.some(x=>x.id===t.id)?{...t,openedAt:new Date().toISOString()}:t)}))
+    setResumeDismissed(p=>({...p,[activeId]:true}))
+    addToast(parked.length
+      ?`Reopened the ${parked.length} tab${parked.length>1?'s':''} you had open — exactly where you left off`
+      :`Restored ${toOpen.length} tab${toOpen.length>1?'s':''} — welcome back`,'success',3000)
+  }
+  const quickCapture=raw=>{
+    const txt=raw.trim();if(!txt)return
+    const looksUrl=/^(https?:\/\/\S+|[\w-]+(\.[\w-]+)+(\/\S*)?)$/.test(txt)
+    if(looksUrl){
+      const url=txt.startsWith('http')?txt:`https://${txt}`
+      const title=url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]
+      addTab(url,title);addToast(`⚡ Tab "${title}" added`,'success',2500);return
+    }
+    if(txt.length>100||txt.includes('\n')){
+      const cur=stashes.find(s=>s.id===activeId)?.scratchpad?.content||''
+      saveScratch(cur+(cur?'\n\n':'')+txt)
+      addToast('⚡ Added to scratchpad','success',2500);return
+    }
+    addTodo(txt);addToast('⚡ Todo added','success',2000)
+  }
+  const archiveStash=id=>{upd(id,s=>({...s,isArchived:true,archivedAt:new Date().toISOString()}));const nxt=stashes.find(s=>!s.isArchived&&s.id!==id);if(nxt)setActiveId(nxt.id)}
+  const deleteStash=id=>{setStashes(p=>p.filter(s=>s.id!==id));const nxt=stashes.find(s=>!s.isArchived&&s.id!==id);if(nxt)setActiveId(nxt.id)}
+  const updateStash=u=>setStashes(p=>p.map(s=>s.id===u.id?u:s))
+
+  useEffect(()=>{
+    function k(e){
+      if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();setSearch(v=>!v)}
+      if((e.metaKey||e.ctrlKey)&&e.key>='1'&&e.key<='9'){
+        e.preventDefault()
+        const act=stashes.filter(s=>!s.isArchived)
+        const target=act[+e.key-1]
+        if(target)setActiveId(target.id)
+      }
+      if(e.key==='Escape'){setSearch(false);setSettings(false);setParking(false);setDeadlinePicking(false)}
+    }
+    window.addEventListener('keydown',k)
+    return()=>window.removeEventListener('keydown',k)
+  },[stashes])
+
+  const showWarn=active&&!warnDismissed[active.id]&&(()=>{
+    const days=Math.floor((NOW-new Date(active.createdAt).getTime())/864e5)
+    return days>=AUTO_ARCHIVE-ARCHIVE_WARN
+  })()
+
+  const lastOpenDays=active&&active.lastOpenedAt?Math.floor((NOW-new Date(active.lastOpenedAt).getTime())/864e5):0
+  const showWelcome=active&&!resumeDismissed[active.id]&&!parking&&
+    (active.parkedNote||lastOpenDays>=1)&&
+    (active.tabs.length>0||active.todos.some(t=>!t.isDone))
+
+  if(!active)return<div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center'}}>
+    <p style={{color:T.t3,fontSize:14}}>No active stashes. Create one to get started.</p>
+  </div>
+
+  return<div style={{display:'flex',flexDirection:'column',height:'100%',overflow:'hidden'}}>
+    <Nav stashes={stashes}activeId={activeId}onSelect={setActiveId}
+      onNew={()=>setModal(true)}onSearch={()=>setSearch(true)}
+      onArchive={onOpenArchive}onSettings={()=>setSettings(true)}
+      onProfile={onOpenProfile}showSettings={true}theme={theme}onToggleTheme={onToggleTheme}/>
+    <main style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',position:'relative'}}>
+      <AmbientBg stash={active}/>
+      <div style={{position:'relative',zIndex:1,flex:1,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+        <Headline stash={active}onShare={()=>setShare(true)}onPark={()=>setParking(p=>!p)}
+          onAddDeadline={()=>setDeadlinePicking(p=>!p)}/>
+        {deadlinePicking&&!active.deadline&&<DeadlineStrip acc={acc}
+          onSet={d=>{upd(activeId,s=>({...s,deadline:d}));setDeadlinePicking(false);addToast('Deadline set ⏱','success',2500)}}
+          onCancel={()=>setDeadlinePicking(false)}/>}
+        {parking&&<ParkStrip acc={acc}onSave={parkSession}onCancel={()=>setParking(false)}/>}
+        {showWelcome&&<WelcomeBack stash={active}onResume={resumeSession}
+          onDismiss={()=>setResumeDismissed(p=>({...p,[active.id]:true}))}/>}
+        <QuickCapture acc={acc}onCapture={quickCapture}
+          isEmpty={active.tabs.length===0&&active.todos.length===0&&!(active.scratchpad&&active.scratchpad.content)}/>
+        {showWarn&&<ArchiveWarning stash={active}
+          onArchive={()=>archiveStash(active.id)}
+          onDismiss={()=>setWarnDismissed(p=>({...p,[active.id]:true}))}/>}
+
+        {/* 4-col bento — key=activeId triggers fadeUp on stash switch */}
+        <div key={activeId}className="bento-grid"style={{
+          flex:1,overflow:'auto',padding:'0 20px 20px',
+          display:'grid',
+          gridTemplateColumns:'1.35fr 0.95fr 0.85fr 260px',
+          gridTemplateRows:'minmax(195px,1fr) minmax(155px,auto)',
+          gap:10,animation:'scaleIn 220ms ease-out',
+        }}>
+          <Box title="Tabs"icon="🔗"badge={`${active.tabs.length}`}
+            className="bento-box bento-box-wide"
+            style={{gridColumn:active.deadline?'1/3':'1/4',gridRow:'1'}}
+            actions={active.tabs.length>0?<Ghost onClick={()=>active.tabs.forEach(t=>window.open(t.url,'_blank'))}>Open all</Ghost>:null}>
+            <TabsBox tabs={active.tabs}acc={acc}onAdd={addTabFn}onRemove={removeTab}onToggleGolden={toggleGolden}
+              onOpen={openTab}onSweep={sweepStale}/>
+          </Box>
+          {active.deadline&&<Box title="Deadline"icon="⏱"
+            className="bento-box"
+            style={{gridColumn:'3',gridRow:'1'}}>
+            <DeadlineBox deadline={active.deadline}acc={acc}
+              onSet={d=>upd(activeId,s=>({...s,deadline:d}))}
+              onClear={()=>upd(activeId,s=>({...s,deadline:null}))}/>
+          </Box>}
+          <Box title="Todos"icon="✅"
+            badge={`${active.todos.filter(t=>t.isDone).length}/${active.todos.length}`}
+            className="bento-box bento-box-tall"
+            style={{gridColumn:'4',gridRow:'1/3'}}>
+            <TodosBox todos={active.todos}acc={acc}onAdd={addTodo}onToggle={toggleTodoFn}onDelete={deleteTodo}onReorder={reorderTodos}/>
+          </Box>
+          <Box title="Scratchpad"icon="📝"
+            className="bento-box"
+            style={{gridColumn:'1',gridRow:'2'}}>
+            <ScratchpadBox scratchpad={active.scratchpad}onSave={saveScratch}/>
+          </Box>
+          <Box title="Music"icon="🎵"
+            className="bento-box"
+            style={{gridColumn:'2',gridRow:'2'}}>
+            <MusicBox music={active.music}onSetMusic={m=>upd(activeId,s=>({...s,music:m}))}/>
+          </Box>
+          <Box title="Golden Links"icon="★"badge={`${active.tabs.filter(t=>t.isGolden).length}/10`}
+            className="bento-box"
+            style={{gridColumn:'3',gridRow:'2'}}>
+            <GoldenLinksBox tabs={active.tabs}acc={acc}/>
+          </Box>
+        </div>
+      </div>
+    </main>
+
+    {modal&&<NewStashModal isOpen onClose={()=>setModal(false)}onCreate={d=>{
+      const s={id:uid(),...d,tabs:[],todos:[],scratchpad:{content:''},music:null,people:[],
+        isArchived:false,createdAt:new Date().toISOString(),lastOpenedAt:new Date().toISOString()}
+      setStashes(p=>[...p,s]);setActiveId(s.id);setModal(false)}}/>}
+    {settings&&active&&<SettingsPanel stash={active}onClose={()=>setSettings(false)}
+      onUpdate={updateStash}onArchive={archiveStash}onDelete={deleteStash}/>}
+    {search&&<SearchOverlay stashes={stashes}onClose={()=>setSearch(false)}
+      onSelectStash={id=>{setActiveId(id);setSearch(false)}}
+      activeStashName={active.name}
+      onCreateStash={nm=>{
+        const s={id:uid(),name:nm,description:'',color:COLORS[stashes.length%COLORS.length],icon:'💡',
+          tabs:[],todos:[],scratchpad:{content:''},music:null,people:[],deadline:null,
+          isArchived:false,createdAt:new Date().toISOString(),lastOpenedAt:new Date().toISOString()}
+        setStashes(p=>[...p,s]);setActiveId(s.id)
+        addToast(`Stash "${nm}" created ✦`,'success',3000)
+      }}
+      onAddTodo={txt=>{addTodo(txt);addToast(`Todo added to ${active.name}`,'success',2500)}}/>}
+    {share&&active&&<ShareModal stash={active}onClose={()=>setShare(false)}/>}
+    {/* Mobile bottom bar */}
+    <div className="mobile-bottom-bar"style={{
+      position:'fixed',bottom:0,left:0,right:0,zIndex:30,
+      height:56,background:T.nav,borderTop:`1px solid ${T.border}`,
+      display:'flex',alignItems:'center',justifyContent:'space-around',padding:'0 4px',
+    }}>
+      {[
+        {icon:<svg width="18"height="18"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round"><circle cx="7"cy="7"r="5"/><line x1="11"y1="11"x2="14.5"y2="14.5"/></svg>,label:'Search',fn:()=>setSearch(true)},
+        {icon:<svg width="18"height="18"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round"strokeLinejoin="round"><rect x="1"y="3"width="14"height="3"rx="1"/><path d="M2 6v7a1 1 0 001 1h10a1 1 0 001-1V6"/><line x1="6"y1="10"x2="10"y2="10"/></svg>,label:'Archive',fn:onOpenArchive},
+        {icon:<svg width="18"height="18"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round"strokeLinejoin="round"><circle cx="8"cy="8"r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/></svg>,label:'Settings',fn:()=>setSettings(true)},
+        {icon:<svg width="18"height="18"viewBox="0 0 16 16"fill="none"stroke="currentColor"strokeWidth="1.8"strokeLinecap="round"><circle cx="8"cy="6"r="3"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6"/></svg>,label:'Profile',fn:onOpenProfile},
+      ].map(({icon,label,fn})=><button key={label}onClick={fn}style={{
+        display:'flex',flexDirection:'column',alignItems:'center',gap:3,
+        padding:'6px 12px',borderRadius:8,border:'none',background:'transparent',
+        cursor:'pointer',color:T.t3,fontSize:9,fontWeight:600,
+        textTransform:'uppercase',letterSpacing:'0.06em',transition:'color 150ms'}}
+        onMouseEnter={e=>e.currentTarget.style.color=T.t1}
+        onMouseLeave={e=>e.currentTarget.style.color=T.t3}>
+        {icon}{label}
+      </button>)}
+    </div>
+  </div>
+}
+
+/* ── Onboarding ──────────────────────────────────────────────── */
+function OnboardingScreen({onCreate}){
+  const[step,setStep]=useState(0)
+  const[name,setName]=useState('')
+  const[color,setColor]=useState('blue')
+  const[icon,setIcon]=useState('💻')
+  const a=ACCENT[color]
+  const steps=[
+    {label:'Name your workspace',sub:'What are you working on right now?'},
+    {label:'Pick a color',sub:'Each stash gets a luminous identity'},
+    {label:'Choose an icon',sub:'A quick visual anchor for this context'},
+  ]
+  return<div style={{height:'100vh',background:T.app,display:'flex',flexDirection:'column',
+    alignItems:'center',justifyContent:'center',padding:24,position:'relative',overflow:'hidden'}}>
+    <div style={{position:'absolute',inset:0,pointerEvents:'none',
+      background:`radial-gradient(ellipse 60% 50% at 50% 0%,${a.glow} 0%,transparent 70%)`,
+      transition:'background 600ms ease-out'}}/>
+    <div style={{position:'absolute',bottom:-40,right:20,fontFamily:T.serif,fontStyle:'italic',
+      fontWeight:300,fontSize:'20vw',color:T.t1,opacity:0.025,
+      pointerEvents:'none',userSelect:'none',letterSpacing:'-0.03em'}}>Stash</div>
+    <div style={{position:'relative',zIndex:1,width:'100%',maxWidth:460,animation:'fadeUp 400ms ease-out'}}>
+      <div style={{display:'flex',gap:6,marginBottom:44,justifyContent:'center'}}>
+        {steps.map((_,i)=><div key={i}style={{height:3,borderRadius:99,flex:1,maxWidth:48,
+          background:i<=step?a.base:T.elevated,transition:'background 300ms ease-out'}}/>)}
+      </div>
+      <h2 style={{fontFamily:T.serif,fontStyle:'italic',fontWeight:300,fontSize:32,color:T.t1,
+        letterSpacing:'-0.03em',marginBottom:6,textAlign:'center'}}>{steps[step].label}</h2>
+      <p style={{fontSize:13,color:T.t3,textAlign:'center',marginBottom:36}}>{steps[step].sub}</p>
+      {step===0&&<input autoFocus value={name}onChange={e=>setName(e.target.value)}
+        placeholder="e.g. Frontend Redesign, Q1 Planning…"
+        onKeyDown={e=>{if(e.key==='Enter'&&name.trim())setStep(1)}}
+        style={{width:'100%',fontSize:16,color:T.t1,padding:'13px 18px',borderRadius:12,
+          border:`1px solid ${T.borderH}`,background:T.input,outline:'none',textAlign:'center',letterSpacing:'-0.01em'}}/>}
+      {step===1&&<div style={{display:'flex',justifyContent:'center',gap:14}}>
+        {COLORS.map(c=>{const ac=ACCENT[c];return<button key={c}onClick={()=>setColor(c)}title={ac.name}style={{
+          width:38,height:38,borderRadius:'50%',border:'none',cursor:'pointer',background:ac.base,
+          opacity:c===color?1:0.28,transition:'all 200ms',
+          boxShadow:c===color?`0 0 0 3px ${T.app},0 0 0 5px ${ac.base},0 0 20px ${ac.glow}`:'none'}}/>})}
+      </div>}
+      {step===2&&<div style={{display:'flex',justifyContent:'center',flexWrap:'wrap',gap:8,maxWidth:320,margin:'0 auto'}}>
+        {ICONS.map(em=><button key={em}onClick={()=>setIcon(em)}style={{
+          padding:'8px 12px',borderRadius:10,fontSize:22,cursor:'pointer',
+          border:`1px solid ${em===icon?a.base+'60':T.border}`,
+          background:em===icon?a.bg:T.elevated,transition:'all 150ms',
+          boxShadow:em===icon?`0 0 14px ${a.glow}`:'none'}}>{em}</button>)}
+      </div>}
+      <div style={{display:'flex',gap:8,marginTop:36,justifyContent:'center'}}>
+        {step>0&&<button onClick={()=>setStep(s=>s-1)}style={{fontSize:13,fontWeight:500,
+          padding:'10px 20px',borderRadius:10,border:`1px solid ${T.border}`,
+          background:'transparent',color:T.t2,cursor:'pointer'}}>Back</button>}
+        {step<2
+          ?<button onClick={()=>{if(step===0&&!name.trim())return;setStep(s=>s+1)}}style={{
+              fontSize:13,fontWeight:600,padding:'10px 26px',borderRadius:10,
+              border:`1px solid ${a.base}50`,background:a.bg,color:a.base,
+              cursor:step===0&&!name.trim()?'not-allowed':'pointer',
+              opacity:step===0&&!name.trim()?0.4:1,transition:'all 150ms'}}>Continue →</button>
+          :<button onClick={()=>onCreate({name:name.trim()||'My first stash',color,icon})}style={{
+              fontSize:13,fontWeight:600,padding:'10px 26px',borderRadius:10,
+              border:`1px solid ${a.base}60`,background:a.bg,color:a.base,cursor:'pointer',
+              boxShadow:`0 0 22px ${a.glow}`,transition:'all 150ms'}}>Create stash →</button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+/* ── App router ──────────────────────────────────────────────── */
+function App(){
+  const[screen,setScreen]=useState('login')
+  const[stashes,setStashes]=useState(INIT)
+  const[activeId,setActiveId]=useState('1')
+  const{toasts,addToast,removeToast}=useToasts()
+  const[theme,setTheme]=useState(()=>{
+    let t='dark'
+    try{t=localStorage.getItem('stash-theme')||'dark'}catch{}
+    applyTheme(t);return t
+  })
+  const toggleTheme=()=>{
+    const n=theme==='dark'?'light':'dark'
+    applyTheme(n)
+    try{localStorage.setItem('stash-theme',n)}catch{}
+    setTheme(n)
+  }
+
+  if(screen==='login')return<LoginScreen onLogin={()=>setScreen('dashboard')}onNewUser={()=>setScreen('onboarding')}/>
+  if(screen==='onboarding')return<OnboardingScreen onCreate={d=>{
+    const s={id:uid(),...d,tabs:[],todos:[],scratchpad:{content:''},music:null,people:[],deadline:null,
+      isArchived:false,createdAt:new Date().toISOString(),lastOpenedAt:new Date().toISOString()}
+    setStashes([s]);setActiveId(s.id);setScreen('dashboard')
+  }}/>
+  if(screen==='archive')return<ArchiveScreen stashes={stashes}onBack={()=>setScreen('dashboard')}
+    onRestore={id=>{setStashes(p=>p.map(s=>s.id===id?{...s,isArchived:false,archivedAt:null}:s));setActiveId(id);setScreen('dashboard')}}/>
+  if(screen==='profile')return<ProfileScreen stashes={stashes}onBack={()=>setScreen('dashboard')}
+    onSignOut={()=>setScreen('login')}/>
+  return<div style={{height:'100vh',display:'flex',flexDirection:'column',overflow:'hidden'}}>
+    <Dashboard stashes={stashes}activeId={activeId}setActiveId={setActiveId}setStashes={setStashes}
+      onOpenArchive={()=>setScreen('archive')}onOpenProfile={()=>setScreen('profile')}addToast={addToast}
+      theme={theme}onToggleTheme={toggleTheme}/>
+    <ToastContainer toasts={toasts}removeToast={removeToast}/>
+  </div>
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>)
+</script>
+</body>
+</html>
